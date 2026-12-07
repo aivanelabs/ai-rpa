@@ -4,6 +4,16 @@ See the Chinese overview at [README_CN.md](README_CN.md). **Official website:** 
 
 Skills, plugins and example automations that let AI agents use [AIVane](https://aivane.net/). AIVane turns web tasks into reusable, no-code automations: build one once (describe the task or record it once in the AIVane desktop app), then run it again with new inputs in AIVane's cloud browser or on your own computer.
 
+## See it in action
+
+### Android: add a calendar event
+
+https://github.com/user-attachments/assets/f4e48dd4-386c-4df5-936e-37c3fa650fd4
+
+### Android: search on Xiaohongshu
+
+https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
+
 ## Choose your path
 
 | I want to... | Use | Details |

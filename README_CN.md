@@ -4,6 +4,16 @@
 
 这里存放让 AI agent 使用 [AIVane](https://aivane.net/) 的 skill、插件和示例自动化。AIVane 把网页任务变成可复用的无代码自动化：先构建一次（描述任务，或在 AIVane 桌面应用中录制一次），之后就能带着新的输入在 AIVane 云端浏览器或你自己的电脑上再次运行。
 
+## 演示视频
+
+### Android：添加日程
+
+https://github.com/user-attachments/assets/f4e48dd4-386c-4df5-936e-37c3fa650fd4
+
+### Android：小红书搜索
+
+https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
+
 ## 选择你的路径
 
 | 我想要… | 使用 | 详情 |
