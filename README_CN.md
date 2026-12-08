@@ -1,8 +1,40 @@
-# 面向 AI agent 的 AIVane
+# 让你的 AI agent 在 Windows 上 Record & Replay
 
-英文版见 [README.md](README.md)。**官方网站：**[aivane.net](https://aivane.net/)
+在浏览器或 Windows 应用里给 Codex、Claude Code 或 Cursor 演示一次任务，之后随时让它替你回放；这项能力由 AIVane 插件提供。
 
-这里存放让 AI agent 使用 [AIVane](https://aivane.net/) 的 skill、插件和示例自动化。AIVane 把网页任务变成可复用的无代码自动化：先构建一次（描述任务，或在 AIVane 桌面应用中录制一次），之后就能带着新的输入在 AIVane 云端浏览器或你自己的电脑上再次运行。
+在 Windows 上把这句话粘贴给你的 agent：
+
+```text
+Install Record & Replay for Windows from github.com/aivanelabs/ai-rpa and set it up for me.
+```
+
+- **更快。** AIVane 直接回放保存的步骤，不用 agent 再把每一步点一遍。
+- **回放不耗 Token。** agent 只负责启动运行和读取结果，步骤本身不用 AI。
+- **安装由 agent 完成。** 它会安装 AIVane Desktop（免费，无需账号）、完成连接，并告诉你何时重启。
+
+English: [README.md](README.md)
+
+## Record & Replay
+
+重启 agent 之后，直接对它说：
+
+- "Record me downloading this month's invoice from my supplier's portal."（录我从供应商门户下载本月发票。）完成一次操作后按 **Finish and hand to <agent>**。
+- "Run the invoice download."（运行发票下载。）"Show me a screenshot of the result."（给我看结果截图。）
+- "Do this for every row of C:\Users\me\orders.xlsx."（按 orders.xlsx 的每一行各做一遍。）
+- "Run it every weekday at 9:00."（每个工作日 9:00 运行。）"Give me a webhook for it."（给它一个 webhook。）定时和 webhook 取决于你的 AIVane 套餐，套餐不包含时 agent 会告诉你。
+- 网站改版时，agent 会和你一起修复这次运行，不用从头再录。
+
+可以录制 Chrome 或 Edge 中的网页（需要 AIVane 扩展，agent 会给你链接）和 Windows 应用。录制和回放都在你的电脑上运行；你也可以在 AIVane 窗口中查看它们。
+
+agent 的安装步骤：[INSTALL-FOR-AGENTS.md](INSTALL-FOR-AGENTS.md)。skill：[`skills/record-replay`](skills/record-replay/SKILL.md)。如果想自己只装 skill 或插件：
+
+```bash
+# skills.sh CLI；把 codex 换成 claude-code 或 cursor
+npx skills add aivanelabs/ai-rpa -g -a codex -s record-replay computer-automation
+
+# Codex 插件；然后打开 /plugins，安装 "Record & Replay (AIVane)"
+codex plugin marketplace add aivanelabs/ai-rpa
+```
 
 ## 演示视频
 
@@ -18,22 +50,16 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 | 我想要… | 使用 | 详情 |
 | --- | --- | --- |
-| **① 运行和创建浏览器/桌面自动化**，从 Claude、ChatGPT、Codex、Cursor、Hermes 或 OpenClaw 中 | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + AIVane MCP 服务器 `https://app.aivane.net/mcp` | [浏览器和桌面自动化](#浏览器和桌面自动化) |
-| **② 通过局域网控制 Android 手机**（beta） | [`skills/agent-android`](skills/agent-android/SKILL.md) + `agent-android` CLI | [通过局域网控制 Android 手机](#通过局域网控制-android-手机beta) |
+| **① 录制一次任务，让 agent 回放**（Windows；Codex、Claude Code、Cursor） | [`skills/record-replay`](skills/record-replay/SKILL.md) + 由 agent 安装的 AIVane Desktop | [Record & Replay](#record--replay) |
+| **② 从其他客户端运行已保存的自动化**（Claude、ChatGPT、Hermes、OpenClaw、macOS 或 Linux） | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + AIVane 云端 MCP 服务器 | [其他连接方式](#其他连接方式) |
+| **③ 通过局域网控制 Android 手机**（beta） | [`skills/agent-android`](skills/agent-android/SKILL.md) + `agent-android` CLI | [通过局域网控制 Android 手机](#通过局域网控制-android-手机beta) |
 
-## 浏览器和桌面自动化
+## 其他连接方式
 
-典型任务：抓取网站并把数据提取到 CSV、Excel 或 Google Sheets，填写表单，登录门户并下载报表或发票，重复检查价格和库存。通过 AIVane MCP 服务器，agent 可以列出你的自动化、带新输入运行、跟踪运行并读回输出、保存的文件和截图，也可以发起创建新的自动化。
-
-连接一个 MCP 服务器：
-
-- **云端服务器**（任意系统）：`https://app.aivane.net/mcp`（Streamable HTTP，OAuth 登录，免费 AIVane 账号）。
-- **本地桌面服务器**（Windows）：从 [aivane.net/download](https://aivane.net/download) 安装 AIVane，然后在 Settings > AI tools (MCP) 中复制连接配置。
-
-添加 skill，它告诉 agent 如何使用 AIVane MCP 工具：
+**AIVane Cloud**（`https://app.aivane.net/mcp`，Streamable HTTP，OAuth 登录，免费 AIVane 账号）在 AIVane 云端浏览器中运行已保存的自动化，适用于任意系统：抓取网站并把数据提取到 CSV、Excel 或 Google Sheets，填写表单，登录门户并下载文件。它不能录制；一个客户端只连接一个 AIVane 服务器。
 
 ```bash
-# skills.sh CLI（Codex、Claude Code、Cursor 等 agent）
+# 适用于任意 agent 的 skill
 npx skills add aivanelabs/ai-rpa --skill computer-automation
 
 # Claude Code 插件（skill 加云端 MCP 服务器）；之后运行 /mcp，选择 aivane 并完成认证
@@ -44,7 +70,7 @@ claude plugin install aivane@aivane
 hermes skills install aivanelabs/ai-rpa/skills/computer-automation
 ```
 
-Claude（claude.ai、Claude Desktop）、ChatGPT 和 VS Code 在各自的连接器或 MCP 设置中使用同一地址连接。各客户端的配置方法见 [aivane.net/docs/ai-tools](https://aivane.net/docs/ai-tools/) 和 [`skills/computer-automation/SKILL.md`](skills/computer-automation/SKILL.md)，更多安装方式见 [skills/README.md](skills/README.md)。
+Claude（claude.ai、Claude Desktop）、ChatGPT 和 VS Code 在各自的连接器或 MCP 设置中使用同一地址连接。各客户端的配置方法见 [`skills/computer-automation/references/setup.md`](skills/computer-automation/references/setup.md) 和 [aivane.net/docs/ai-tools](https://aivane.net/docs/ai-tools/)，更多安装方式见 [skills/README.md](skills/README.md)。
 
 ## 通过局域网控制 Android 手机（beta）
 
@@ -88,12 +114,13 @@ agent-android --application-bundle demo-app.zip --url http://<device-ip>:8080 --
 
 | 路径 | 内容 |
 | --- | --- |
-| [`skills/`](skills/README.md) | 可安装的 agent skill：`computer-automation/`（通过 MCP 运行浏览器和桌面自动化）和 `agent-android/`（Android 局域网 beta） |
-| [`plugins/`](plugins/aivane/README.md) | Claude Code 插件；`plugins/aivane/` 打包了 `computer-automation` skill 和云端 MCP 服务器。插件市场文件是 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) |
+| [`INSTALL-FOR-AGENTS.md`](INSTALL-FOR-AGENTS.md) | agent 在 Windows 上安装 AIVane Desktop 并完成连接的步骤 |
+| [`skills/`](skills/README.md) | 可安装的 agent skill：`record-replay/`（Windows 上的 Record & Replay）、`computer-automation/`（通过 MCP 运行浏览器和桌面自动化）和 `agent-android/`（Android 局域网 beta） |
+| [`plugins/`](plugins/aivane/README.md) | `plugins/aivane/` 为 Codex（插件市场文件 [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)）和 Claude Code（插件市场文件 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)，另含云端 MCP 服务器）打包 `record-replay` 和 `computer-automation` |
 | [`examples/`](examples/README.md) | AIVane 示例自动化（Application），以及 Android smoke flow 和 ADB 启动辅助脚本 |
 | `clients/` | 可发布的 Python 包：[`clients/python/`](clients/python/README.md)（`aivane-agent-android`，命令 `agent-android`）和 [`clients/template-linter/`](clients/template-linter/README.md)（`aivane-template-linter`，命令 `aivane-template-lint`） |
 | `docs/` | [`docs/android/`](docs/android/README_CN.md) Android beta 指南（链接 `docs/` 下的 quickstart、安装、协议、权限、发布文档）；[`docs/templates/`](docs/templates/README.md) 模板编写和校验；[`docs/operation-types/`](docs/operation-types/README.md) OperationType 参考；`docs/assets/` 媒体资源 |
-| `scripts/` | 仓库工具，例如把 `skills/computer-automation/` 复制进插件的 `sync_plugin_skills.py` |
+| `scripts/` | 仓库工具，例如把 `skills/record-replay/` 和 `skills/computer-automation/` 复制进插件的 `sync_plugin_skills.py` |
 | `aivane.apk` | Android REPL beta 的 APK 构建（正式版本见 [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)） |
 
 ## 贡献、安全、许可证
@@ -108,4 +135,4 @@ pytest -m "not device"
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [SECURITY.md](SECURITY.md)
 - [LICENSE](LICENSE)（MIT）
-- 支持：`support@aivane.net` · 隐私：[aivane.net/privacy](https://aivane.net/privacy/) · 条款：[aivane.net/terms](https://aivane.net/terms/)
+- 官网：[aivane.net](https://aivane.net/) · 支持：`support@aivane.net` · 隐私：[aivane.net/privacy](https://aivane.net/privacy/) · 条款：[aivane.net/terms](https://aivane.net/terms/)

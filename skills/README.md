@@ -4,10 +4,29 @@ Installable agent skills from `aivanelabs/ai-rpa`. Each skill lives in its own d
 
 | Skill | Who it is for | What it needs |
 | --- | --- | --- |
+| [`record-replay/`](record-replay/SKILL.md) | Codex, Claude Code and Cursor users on Windows who want Record & Replay: do a browser or Windows app task once, then the agent replays it through AIVane Desktop (faster, no tokens per step), runs it for every spreadsheet row, schedules it, creates webhooks and repairs runs | Windows 10 or 11. The agent installs and connects AIVane Desktop itself ([INSTALL-FOR-AGENTS.md](../INSTALL-FOR-AGENTS.md)); browser recordings need the AIVane extension for Chrome or Edge |
 | [`computer-automation/`](computer-automation/SKILL.md) | Anyone who wants an AI agent (Claude, ChatGPT, Codex, Cursor, Hermes, OpenClaw and other MCP clients) to run, follow and create AIVane browser and desktop automations: scraping and data extraction to CSV, Excel or Google Sheets, form filling, portal sign-in and downloads | The AIVane MCP server: cloud `https://app.aivane.net/mcp` (OAuth, free account) or the local server of the AIVane desktop app for Windows |
 | [`agent-android/`](agent-android/SKILL.md) | Developers who want an agent or a terminal to control an Android phone over LAN (beta): launcher app discovery, launch, inspect, and stepwise interaction | The installed `agent-android` CLI and the AIVane Android REPL APK on a phone in the same network ([guide](../docs/android/README.md)) |
 
-`computer-automation` is also published as a Claude Code plugin (`plugins/aivane/`, marketplace `.claude-plugin/marketplace.json`) that bundles the skill and the cloud MCP server.
+`record-replay` and `computer-automation` are also published as one plugin, `plugins/aivane/`: for Codex (marketplace `.agents/plugins/marketplace.json`, no bundled MCP server) and for Claude Code (marketplace `.claude-plugin/marketplace.json`, with the cloud MCP server).
+
+## Install the `record-replay` skill
+
+The simplest way: ask your agent on Windows "Install Record & Replay for Windows from github.com/aivanelabs/ai-rpa and set it up for me." It follows [INSTALL-FOR-AGENTS.md](../INSTALL-FOR-AGENTS.md).
+
+skills.sh CLI (replace `codex` with `claude-code` or `cursor`):
+
+```bash
+npx skills add aivanelabs/ai-rpa -g -a codex -s record-replay computer-automation
+```
+
+Codex plugin:
+
+```bash
+codex plugin marketplace add aivanelabs/ai-rpa
+```
+
+Then open `/plugins` and install **Record & Replay (AIVane)**.
 
 ## Install the `computer-automation` skill
 
@@ -36,11 +55,11 @@ OpenClaw: `openclaw skills install computer-automation` (published on ClawHub).
 
 The skill only explains how to use AIVane; the agent still needs the AIVane MCP server connected. Setup for each client is in [`computer-automation/references/setup.md`](computer-automation/references/setup.md) and at https://aivane.net/docs/ai-tools/.
 
-`plugins/aivane/skills/computer-automation/` is a generated copy (plugins cannot reference files outside their directory). Edit `skills/computer-automation/` and run `python scripts/sync_plugin_skills.py`; CI runs it with `--check`.
+`plugins/aivane/skills/record-replay/` and `plugins/aivane/skills/computer-automation/` are generated copies (plugins cannot reference files outside their directory). Edit `skills/<name>/` and run `python scripts/sync_plugin_skills.py`; CI runs it with `--check`.
 
 ## Scope
 
-`agent-android` is a thin wrapper around the AIVane public protocol and the installed `agent-android` CLI. `computer-automation` is a thin guide to the AIVane MCP tools.
+`agent-android` is a thin wrapper around the AIVane public protocol and the installed `agent-android` CLI. `record-replay` and `computer-automation` are thin guides to the AIVane MCP tools; connection setup for clouds and other clients lives only in `computer-automation/references/setup.md`, and the Windows install steps only in `INSTALL-FOR-AGENTS.md`.
 Keep them aligned with the checked-in protocol, CLI, and docs in this repository and with https://aivane.net/docs/ai-tools/.
 
 ## How To Use `agent-android` Today
