@@ -211,8 +211,10 @@ On macOS 12 the path is System Preferences > Security & Privacy > Privacy;
 on macOS 15 and later, Screen Recording is named "Screen & System Audio
 Recording".
 
-**First upload step** (a task first chooses a file to upload, or AIVane
-reports that the browser blocked choosing the file)
+**Browser blocked a file upload** (only after AIVane actually reports that
+the browser blocked choosing the file, for example error code
+FILE_URL_ACCESS_DISABLED; never before recording or running, and never just
+because the task involves uploading)
 
 > One-time browser setting for file uploads: open chrome://extensions
 > (Edge: edge://extensions), AIVane > Details, turn on "Allow access to file
