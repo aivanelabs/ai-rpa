@@ -1,6 +1,6 @@
 ---
 name: record-replay
-description: "Record & Replay for Codex, Claude Code and Cursor on Windows and macOS, provided by the AIVane plugin. The user does a browser or desktop app task once, you save it as an automation, and later replays run in AIVane Desktop on this computer: faster, and no tokens per step because you do not drive each click. Also covers running it for every row of an Excel file, run screenshots, schedules, webhooks, repairing a run after a site changed, and installing and connecting AIVane Desktop. Use when the user wants to record a task, automate something they repeat, replay or rerun a recording, batch it from a spreadsheet, schedule it, trigger it by webhook, fix a recorded automation, or install or set up Record & Replay. Do not use on Linux, for one-off browsing you can finish with your own tools, for writing Playwright or Selenium code, for running automations through the AIVane cloud server only (use computer-automation), or for Android phone control over LAN (use agent-android)."
+description: "Record & Replay for Codex, Claude Code and Cursor on Windows and macOS, provided by the AIVane plugin. The user does a browser or desktop app task once, you save it as an automation, and later replays run in AIVane Desktop on this computer: faster, and no tokens per step. Also covers running it for every row of an Excel file, run screenshots, schedules, webhooks, repairing a run after a site changed, and installing and connecting AIVane Desktop. Use when the user wants to record a task, describe one to automate, have you do it once and keep it, automate something they repeat, replay or rerun a recording, batch it from a spreadsheet, schedule it, trigger it by webhook, fix a recorded automation, or install or set up Record & Replay. Do not use on Linux, for one-off browsing you can finish with your own tools, for writing Playwright or Selenium code, for running automations through the AIVane cloud server only (use computer-automation), or for Android phone control over LAN (use agent-android)."
 license: MIT
 compatibility: AIVane Desktop for Windows 10/11 (x64) or macOS 12+, which you install for the user (free, no account needed). Browser recordings need the AIVane extension for Chrome or Edge; Safari is not supported yet.
 metadata:
@@ -81,7 +81,38 @@ may prefix them, for example `mcp__aivane__start_recording`).
 To cancel, call `cancel_authoring` with the `authoring_id`, or the
 `recording_id` if you have no `authoring_id` yet.
 
-## 3. Replay
+## 3. Describe it, or do it once yourself
+
+Use this when the user describes a task instead of recording it, or asks you
+to do a task and keep it as an automation. You do the task once with AIVane's
+tools; AIVane keeps each step as evidence, and you save the result. This uses
+the user's own AI tool (you), not AIVane AI.
+
+1. `begin_describe` with `description` (the task in the user's words) and the
+   target:
+   - website: `start_url` (`http`/`https`), optional `browser` `chrome` or
+     `edge`;
+   - Windows app: `target: {"platform": "windows"}` (Mac app: `"macos"`);
+   - phone paired with AIVane Desktop: `target: {"platform": "android"}`.
+   `TARGET_UNAVAILABLE` means AIVane cannot work on that target here: offer a
+   recording (section 2) instead.
+2. `wait_authoring` until `ready`. Follow the workspace guide and do the task
+   with the supplied Recorder tools (`page` for a website, `desktop` for a
+   Windows app, `android` for the phone). Only these tools keep evidence in
+   this mode. Give the user's reason for each click or input. Actions that
+   need permission show an approval in AIVane that only the user can give;
+   after a denial or expiry, stop that action. Never retry a click whose
+   outcome is unknown.
+3. Check and finish with the supplied tools, then save as in step 2.6.
+
+If the user would rather watch you work in their own Chrome or Windows app:
+`start_recording` as in section 2, wait until `wait_recording` reports
+`recording`, then do the task with your own browser or computer-use tools in
+that Chrome profile or app. AIVane records those actions like the user's.
+Ask the user to press **Finish and hand to <agent>** when you are done, and
+continue from step 2.4. Leave passwords and codes to the user.
+
+## 4. Replay
 
 1. Use the `automation_id` from this conversation's save receipt, or find it
    with `list_automations` (newest first; pass `query` when `truncated`). If
@@ -107,7 +138,7 @@ To cancel, call `cancel_authoring` with the `authoring_id`, or the
 `stop_run` only when the user asks; then check with `get_run`. `list_runs`
 finds recent runs and lost `run_id`s.
 
-## 4. Batch from a spreadsheet
+## 5. Batch from a spreadsheet
 
 When the user wants the task done for every row of an Excel file (.xlsx):
 
@@ -126,7 +157,7 @@ When the user wants the task done for every row of an Excel file (.xlsx):
 Use `begin_revision` the same way for any other change the user asks for
 (another field, a new input, an extra step).
 
-## 5. Schedules and webhooks
+## 6. Schedules and webhooks
 
 - Schedule: `create_schedule` with `automation_id`, a `schedule` built from
   the user's words, and `inputs` if needed: `{"every": "day", "at": "09:00"}`,
@@ -148,7 +179,7 @@ Use `begin_revision` the same way for any other change the user asks for
   `PLAN_REQUIRED`), relay its plain message and its one next step. Do not
   invent prices or plan names.
 
-## 6. Repairs
+## 7. Repairs
 
 AIVane repairs small page changes by itself during runs and saves the repair
 as a new version; mention it when `get_run` reports one.

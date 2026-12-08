@@ -128,6 +128,16 @@ Use an Android APK with the `/executeApplication` binding fix to replay. Supply 
 agent-android --application-bundle demo-app.zip --url http://<device-ip>:8080 --variables '{"input_1":"new text"}'
 ```
 
+### Keep it in AIVane Desktop instead
+
+An agent-android session is not imported into AIVane Desktop's My
+automations. When the user wants the phone task there (to run it later with
+"Run <name>" through Record & Replay), the phone must be paired with AIVane
+Desktop. Then use the record-replay skill: `begin_describe` with
+`target: {"platform": "android"}` and do the task with the `android` tools
+it supplies, which keep the evidence. If AIVane answers `TARGET_UNAVAILABLE`,
+use the session `save` above.
+
 ### Upload a saved Application to the account library
 
 When the user asks to upload, have them sign in through the system browser. Use their account server's HTTPS origin for `sign-in` and the recording's phone URL and session for `save`.
