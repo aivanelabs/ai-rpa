@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "aivane",
   "version": "1.1.0",
-  "description": "Record & Replay on Windows: do a browser or Windows app task once, then your agent replays it through AIVane Desktop, faster and without spending tokens on each step. Includes spreadsheet batches, schedules, webhooks and repairs.",
+  "description": "Record & Replay with AIVane Desktop (Windows and macOS): do a browser or desktop app task once, then your agent replays it, faster and without spending tokens on each step. Includes spreadsheet batches, schedules, webhooks and repairs.",
   "author": {
     "name": "AIVane",
     "email": "support@aivane.net",
@@ -13,9 +13,10 @@
   "license": "MIT",
   "keywords": [
     "record-and-replay",
-    "windows",
     "browser-automation",
     "desktop-automation",
+    "windows",
+    "macos",
     "rpa",
     "mcp"
   ],
@@ -24,8 +25,8 @@
       "onboardingSkill": "./skills/record-replay/SKILL.md",
       "interface": {
         "displayName": "Record & Replay (AIVane)",
-        "shortDescription": "Record a task once on Windows, replay it without tokens",
-        "longDescription": "Show your agent a browser or Windows app task once. AIVane Desktop saves it as an automation and replays it on your computer, so later runs are faster and use no tokens per step. Your agent installs and connects AIVane Desktop for you, and can run the automation for every row of a spreadsheet, schedule it, trigger it by webhook and repair it when a site changes.",
+        "shortDescription": "Record a task once, replay it without tokens",
+        "longDescription": "Show your agent a browser or desktop app task once. AIVane Desktop for Windows or macOS saves it as an automation and replays it on your computer, so later runs are faster and use no tokens per step. Your agent installs and connects AIVane Desktop for you, and can run the automation for every row of a spreadsheet, schedule it, trigger it by webhook and repair it when a site changes.",
         "developerName": "AIVane",
         "category": "Productivity",
         "capabilities": [
@@ -36,7 +37,7 @@
         "privacyPolicyURL": "https://aivane.net/privacy/",
         "termsOfServiceURL": "https://aivane.net/terms/",
         "defaultPrompt": [
-          "Install Record & Replay for Windows and set it up for me.",
+          "Install Record & Replay and set it up for me.",
           "Record me downloading this month's invoice from my supplier's portal."
         ]
       }

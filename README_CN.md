@@ -1,16 +1,16 @@
-# 让你的 AI agent 在 Windows 上 Record & Replay
+# 让你的 AI agent 学会 Record & Replay
 
-在浏览器或 Windows 应用里给 Codex、Claude Code 或 Cursor 演示一次任务，之后随时让它替你回放；这项能力由 AIVane 插件提供。
+在浏览器或桌面应用里给 Codex、Claude Code 或 Cursor 演示一次任务，之后随时让它替你回放；这项能力由 AIVane 插件提供。
 
-在 Windows 上把这句话粘贴给你的 agent：
+把这句话粘贴给你的 agent：
 
 ```text
-Install Record & Replay for Windows from github.com/aivanelabs/ai-rpa and set it up for me.
+Install Record & Replay from github.com/aivanelabs/ai-rpa and set it up for me.
 ```
 
 - **更快。** AIVane 直接回放保存的步骤，不用 agent 再把每一步点一遍。
 - **回放不耗 Token。** agent 只负责启动运行和读取结果，步骤本身不用 AI。
-- **安装由 agent 完成。** 它会安装 AIVane Desktop（免费，无需账号）、完成连接，并告诉你何时重启。
+- **安装由 agent 完成。** 它会安装 Windows 或 macOS 版 AIVane Desktop（免费，无需账号）、完成连接，并告诉你何时重启。
 
 English: [README.md](README.md)
 
@@ -20,11 +20,11 @@ English: [README.md](README.md)
 
 - "Record me downloading this month's invoice from my supplier's portal."（录我从供应商门户下载本月发票。）完成一次操作后按 **Finish and hand to <agent>**。
 - "Run the invoice download."（运行发票下载。）"Show me a screenshot of the result."（给我看结果截图。）
-- "Do this for every row of C:\Users\me\orders.xlsx."（按 orders.xlsx 的每一行各做一遍。）
-- "Run it every weekday at 9:00."（每个工作日 9:00 运行。）"Give me a webhook for it."（给它一个 webhook。）定时和 webhook 取决于你的 AIVane 套餐，套餐不包含时 agent 会告诉你。
+- "Do this for every row of orders.xlsx."（按 orders.xlsx 的每一行各做一遍。）
+- "Run it every day at 9:00."（每天 9:00 运行。）"Give me a webhook for it."（给它一个 webhook。）定时和 webhook 取决于你的 AIVane 套餐，套餐不包含时 agent 会告诉你。
 - 网站改版时，agent 会和你一起修复这次运行，不用从头再录。
 
-可以录制 Chrome 或 Edge 中的网页（需要 AIVane 扩展，agent 会给你链接）和 Windows 应用。录制和回放都在你的电脑上运行；你也可以在 AIVane 窗口中查看它们。
+可以录制 Chrome 或 Edge 中的网页（需要 AIVane 扩展，agent 会给你链接；暂不支持 Safari），以及 Windows 和 macOS 上的桌面应用。录制和回放都在你的电脑上运行；你也可以在 AIVane 窗口中查看它们。
 
 agent 的安装步骤：[INSTALL-FOR-AGENTS.md](INSTALL-FOR-AGENTS.md)。skill：[`skills/record-replay`](skills/record-replay/SKILL.md)。如果想自己只装 skill 或插件：
 
@@ -50,8 +50,8 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 | 我想要… | 使用 | 详情 |
 | --- | --- | --- |
-| **① 录制一次任务，让 agent 回放**（Windows；Codex、Claude Code、Cursor） | [`skills/record-replay`](skills/record-replay/SKILL.md) + 由 agent 安装的 AIVane Desktop | [Record & Replay](#record--replay) |
-| **② 从其他客户端运行已保存的自动化**（Claude、ChatGPT、Hermes、OpenClaw、macOS 或 Linux） | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + AIVane 云端 MCP 服务器 | [其他连接方式](#其他连接方式) |
+| **① 录制一次任务，让 agent 回放**（Windows 或 macOS；Codex、Claude Code、Cursor） | [`skills/record-replay`](skills/record-replay/SKILL.md) + 由 agent 安装的 AIVane Desktop | [Record & Replay](#record--replay) |
+| **② 从其他客户端运行已保存的自动化**（Claude、ChatGPT、Hermes、OpenClaw、Linux） | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + AIVane 云端 MCP 服务器 | [其他连接方式](#其他连接方式) |
 | **③ 通过局域网控制 Android 手机**（beta） | [`skills/agent-android`](skills/agent-android/SKILL.md) + `agent-android` CLI | [通过局域网控制 Android 手机](#通过局域网控制-android-手机beta) |
 
 ## 其他连接方式
@@ -114,8 +114,8 @@ agent-android --application-bundle demo-app.zip --url http://<device-ip>:8080 --
 
 | 路径 | 内容 |
 | --- | --- |
-| [`INSTALL-FOR-AGENTS.md`](INSTALL-FOR-AGENTS.md) | agent 在 Windows 上安装 AIVane Desktop 并完成连接的步骤 |
-| [`skills/`](skills/README.md) | 可安装的 agent skill：`record-replay/`（Windows 上的 Record & Replay）、`computer-automation/`（通过 MCP 运行浏览器和桌面自动化）和 `agent-android/`（Android 局域网 beta） |
+| [`INSTALL-FOR-AGENTS.md`](INSTALL-FOR-AGENTS.md) | agent 安装 AIVane Desktop（Windows 或 macOS）并完成连接的步骤 |
+| [`skills/`](skills/README.md) | 可安装的 agent skill：`record-replay/`（基于 AIVane Desktop 的 Record & Replay）、`computer-automation/`（通过 MCP 运行浏览器和桌面自动化）和 `agent-android/`（Android 局域网 beta） |
 | [`plugins/`](plugins/aivane/README.md) | `plugins/aivane/` 为 Codex（插件市场文件 [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)）和 Claude Code（插件市场文件 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)，另含云端 MCP 服务器）打包 `record-replay` 和 `computer-automation` |
 | [`examples/`](examples/README.md) | AIVane 示例自动化（Application），以及 Android smoke flow 和 ADB 启动辅助脚本 |
 | `clients/` | 可发布的 Python 包：[`clients/python/`](clients/python/README.md)（`aivane-agent-android`，命令 `agent-android`）和 [`clients/template-linter/`](clients/template-linter/README.md)（`aivane-template-linter`，命令 `aivane-template-lint`） |

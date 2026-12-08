@@ -1,6 +1,6 @@
 {
   "name": "aivane",
-  "description": "AIVane plugins for Claude Code: Record & Replay on Windows, and reusable browser and desktop automations.",
+  "description": "AIVane plugins for Claude Code: Record & Replay with AIVane Desktop, and reusable browser and desktop automations.",
   "owner": {
     "name": "AIVane",
     "email": "support@aivane.net",
@@ -10,7 +10,7 @@
     {
       "name": "aivane",
       "source": "./plugins/aivane",
-      "description": "Record & Replay on Windows (AIVane Desktop) plus running and creating reusable AIVane browser automations (scraping, data extraction, form filling, portal downloads) through the AIVane MCP server.",
+      "description": "Record & Replay with AIVane Desktop (Windows and macOS) plus running and creating reusable AIVane browser automations (scraping, data extraction, form filling, portal downloads) through the AIVane MCP server.",
       "category": "productivity",
       "tags": [
         "record-and-replay",

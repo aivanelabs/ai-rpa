@@ -1,16 +1,16 @@
-# Record & Replay for your AI agent on Windows
+# Record & Replay for your AI agent
 
-Show Codex, Claude Code or Cursor a browser or Windows app task once, and it replays the task for you whenever you ask, provided by the AIVane plugin.
+Show Codex, Claude Code or Cursor a browser or desktop app task once, and it replays the task for you whenever you ask, provided by the AIVane plugin.
 
-Paste this into your agent on Windows:
+Paste this into your agent:
 
 ```text
-Install Record & Replay for Windows from github.com/aivanelabs/ai-rpa and set it up for me.
+Install Record & Replay from github.com/aivanelabs/ai-rpa and set it up for me.
 ```
 
 - **Faster.** AIVane replays the saved steps directly instead of your agent working through every click again.
 - **No tokens per replay.** Your agent starts the run and reads the result; the steps themselves use no AI.
-- **Your agent does the setup.** It installs AIVane Desktop (free, no account), connects it and tells you when to restart.
+- **Your agent does the setup.** It installs AIVane Desktop for Windows or macOS (free, no account), connects it and tells you when to restart.
 
 中文说明：[README_CN.md](README_CN.md)
 
@@ -20,11 +20,11 @@ After the restart, just talk to your agent:
 
 - "Record me downloading this month's invoice from my supplier's portal." Do the task once; press **Finish and hand to <agent>**.
 - "Run the invoice download." "Show me a screenshot of the result."
-- "Do this for every row of C:\Users\me\orders.xlsx."
-- "Run it every weekday at 9:00." "Give me a webhook for it." (Schedules and webhooks depend on your AIVane plan; the agent tells you if yours does not include them.)
+- "Do this for every row of orders.xlsx."
+- "Run it every day at 9:00." "Give me a webhook for it." (Schedules and webhooks depend on your AIVane plan; the agent tells you if yours does not include them.)
 - When a site changes, the agent repairs the run with you instead of starting over.
 
-Recordings work in Chrome or Edge (with the AIVane extension, which the agent links for you) and in Windows apps. Recordings and replays run on your computer; you can also see them in the AIVane window.
+Recordings work in Chrome or Edge (with the AIVane extension, which the agent links for you; Safari is not supported yet) and in desktop apps on Windows and macOS. Recordings and replays run on your computer; you can also see them in the AIVane window.
 
 How the agent installs it: [INSTALL-FOR-AGENTS.md](INSTALL-FOR-AGENTS.md). The skill: [`skills/record-replay`](skills/record-replay/SKILL.md). To install only the skills or the plugin yourself:
 
@@ -50,8 +50,8 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 | I want to... | Use | Details |
 | --- | --- | --- |
-| **① Record a task once and let my agent replay it** (Windows; Codex, Claude Code, Cursor) | [`skills/record-replay`](skills/record-replay/SKILL.md) + AIVane Desktop, installed by the agent | [Record & Replay](#record--replay) |
-| **② Run saved automations from other clients** (Claude, ChatGPT, Hermes, OpenClaw, macOS or Linux) | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + the AIVane cloud MCP server | [Other ways to connect](#other-ways-to-connect) |
+| **① Record a task once and let my agent replay it** (Windows or macOS; Codex, Claude Code, Cursor) | [`skills/record-replay`](skills/record-replay/SKILL.md) + AIVane Desktop, installed by the agent | [Record & Replay](#record--replay) |
+| **② Run saved automations from other clients** (Claude, ChatGPT, Hermes, OpenClaw, Linux) | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + the AIVane cloud MCP server | [Other ways to connect](#other-ways-to-connect) |
 | **③ Control an Android phone over LAN** (beta) | [`skills/agent-android`](skills/agent-android/SKILL.md) + the `agent-android` CLI | [Android phone control over LAN](#android-phone-control-over-lan-beta) |
 
 ## Other ways to connect
@@ -114,8 +114,8 @@ agent-android --application-bundle demo-app.zip --url http://<device-ip>:8080 --
 
 | Path | Contents |
 | --- | --- |
-| [`INSTALL-FOR-AGENTS.md`](INSTALL-FOR-AGENTS.md) | Steps an agent follows to install AIVane Desktop on Windows and connect itself |
-| [`skills/`](skills/README.md) | Installable agent skills: `record-replay/` (Record & Replay on Windows), `computer-automation/` (browser and desktop automations via MCP) and `agent-android/` (Android LAN beta) |
+| [`INSTALL-FOR-AGENTS.md`](INSTALL-FOR-AGENTS.md) | Steps an agent follows to install AIVane Desktop (Windows or macOS) and connect itself |
+| [`skills/`](skills/README.md) | Installable agent skills: `record-replay/` (Record & Replay with AIVane Desktop), `computer-automation/` (browser and desktop automations via MCP) and `agent-android/` (Android LAN beta) |
 | [`plugins/`](plugins/aivane/README.md) | `plugins/aivane/` bundles `record-replay` and `computer-automation` for Codex (marketplace [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)) and Claude Code (marketplace [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), plus the cloud MCP server) |
 | [`examples/`](examples/README.md) | Example AIVane automations (Applications), plus the Android smoke flow and ADB launch helpers |
 | `clients/` | Publishable Python packages: [`clients/python/`](clients/python/README.md) (`aivane-agent-android`, command `agent-android`) and [`clients/template-linter/`](clients/template-linter/README.md) (`aivane-template-linter`, command `aivane-template-lint`) |
