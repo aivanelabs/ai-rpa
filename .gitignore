@@ -3,7 +3,8 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
-.agents/
+.agents/*
+!.agents/plugins/
 .codex/
 dist/
 build/

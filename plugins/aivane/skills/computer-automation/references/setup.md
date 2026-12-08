@@ -64,6 +64,10 @@ instructions: https://aivane.net/docs/ai-tools/
 
 ## Local desktop server (Windows)
 
+An agent on Windows can install and connect AIVane Desktop by itself with
+[INSTALL-FOR-AGENTS.md](https://github.com/aivanelabs/ai-rpa/blob/main/INSTALL-FOR-AGENTS.md)
+(Codex, Claude Code, Cursor). Manual setup:
+
 1. Install AIVane from https://aivane.net/download (the Microsoft Store
    edition has no connection command).
 2. In AIVane open Settings > AI tools (MCP) and turn on

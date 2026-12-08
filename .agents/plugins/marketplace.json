@@ -1,0 +1,20 @@
+{
+  "name": "aivane",
+  "interface": {
+    "displayName": "AIVane"
+  },
+  "plugins": [
+    {
+      "name": "aivane",
+      "source": {
+        "source": "local",
+        "path": "./plugins/aivane"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

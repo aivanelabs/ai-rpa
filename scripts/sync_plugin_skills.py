@@ -1,6 +1,6 @@
-"""Copy public skills into the Claude Code plugin directories that bundle them.
+"""Copy public skills into the plugin directories that bundle them.
 
-Claude Code plugins cannot reference files outside their own directory, so
+Claude Code and Codex plugins cannot reference files outside their own directory, so
 plugins/<plugin>/skills/<skill>/ holds a generated copy of skills/<skill>/.
 Edit the source under skills/, then run this script. Use --check in CI.
 """
@@ -17,7 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # (source skill directory, generated copy inside a plugin)
 COPIES = [
-    (REPO_ROOT / "skills" / "computer-automation", REPO_ROOT / "plugins" / "aivane" / "skills" / "computer-automation"),
+    (REPO_ROOT / "skills" / name, REPO_ROOT / "plugins" / "aivane" / "skills" / name)
+    for name in ("record-replay", "computer-automation")
 ]
 
 

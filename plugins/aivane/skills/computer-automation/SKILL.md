@@ -82,6 +82,10 @@ before the cloud server can run it.
 
 ## Create a new automation
 
+On Windows with the local server, the `record-replay` skill covers the full
+journey (record, save, replay, spreadsheet batch, schedules, webhooks,
+repairs) if it is installed. The short version follows.
+
 ### Cloud: describe_automation
 
 Call `describe_automation` with the task in the user's words (site, steps,

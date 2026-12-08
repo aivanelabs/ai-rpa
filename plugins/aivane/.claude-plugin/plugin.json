@@ -1,8 +1,8 @@
 {
   "name": "aivane",
   "displayName": "AIVane",
-  "version": "1.0.0",
-  "description": "Run reusable browser automations from Claude Code: scrape websites, extract data, fill forms, sign in to portals and download files. Connects the AIVane cloud MCP server and adds a skill for running and creating automations.",
+  "version": "1.1.0",
+  "description": "Record & Replay on Windows and reusable browser automations from Claude Code. Adds the record-replay skill (AIVane Desktop: record a task once, replay it without tokens per step) and the computer-automation skill with the AIVane cloud MCP server.",
   "author": {
     "name": "AIVane",
     "email": "support@aivane.net",
@@ -12,6 +12,7 @@
   "repository": "https://github.com/aivanelabs/ai-rpa",
   "license": "MIT",
   "keywords": [
+    "record-and-replay",
     "browser-automation",
     "web-scraping",
     "data-extraction",
