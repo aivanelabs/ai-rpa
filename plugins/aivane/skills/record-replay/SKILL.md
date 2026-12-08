@@ -1,19 +1,20 @@
 ---
 name: record-replay
-description: "Record & Replay on Windows for Codex, Claude Code and Cursor, provided by the AIVane plugin. The user does a browser or Windows app task once, you save it as an automation, and later replays run in AIVane Desktop on this computer: faster, and no tokens per step because you do not drive each click. Also covers running it for every row of an Excel file, run screenshots, schedules, webhooks, repairing a run after a site changed, and installing and connecting AIVane Desktop. Use when the user wants to record a task, automate something they repeat, replay or rerun a recording, batch it from a spreadsheet, schedule it, trigger it by webhook, fix a recorded automation, or install or set up Record & Replay. Do not use on macOS or Linux, for one-off browsing you can finish with your own tools, for writing Playwright or Selenium code, for running automations through the AIVane cloud server only (use computer-automation), or for Android phone control over LAN (use agent-android)."
+description: "Record & Replay for Codex, Claude Code and Cursor on Windows and macOS, provided by the AIVane plugin. The user does a browser or desktop app task once, you save it as an automation, and later replays run in AIVane Desktop on this computer: faster, and no tokens per step because you do not drive each click. Also covers running it for every row of an Excel file, run screenshots, schedules, webhooks, repairing a run after a site changed, and installing and connecting AIVane Desktop. Use when the user wants to record a task, automate something they repeat, replay or rerun a recording, batch it from a spreadsheet, schedule it, trigger it by webhook, fix a recorded automation, or install or set up Record & Replay. Do not use on Linux, for one-off browsing you can finish with your own tools, for writing Playwright or Selenium code, for running automations through the AIVane cloud server only (use computer-automation), or for Android phone control over LAN (use agent-android)."
 license: MIT
-compatibility: Windows 10 or 11 (x64) with AIVane Desktop, which you install for the user (free, no account needed). Browser recordings need the AIVane extension for Chrome or Edge.
+compatibility: AIVane Desktop for Windows 10/11 (x64) or macOS 12+, which you install for the user (free, no account needed). Browser recordings need the AIVane extension for Chrome or Edge; Safari is not supported yet.
 metadata:
   homepage: https://github.com/aivanelabs/ai-rpa
   repository: https://github.com/aivanelabs/ai-rpa
 ---
 
-# Record & Replay on Windows
+# Record & Replay
 
 AIVane Desktop records the user doing a task once and saves it as an
 automation. A replay runs the saved steps in AIVane on this computer; you
 start it and read the result. You do not drive the browser or app yourself,
-so replays are fast and use no tokens per step.
+so replays are faster and use no tokens per step. AIVane Desktop runs on
+Windows and macOS.
 
 Record & Replay is provided by the AIVane plugin. It is not a built-in
 feature of the user's agent; never describe it as one.
@@ -29,7 +30,7 @@ may prefix them, for example `mcp__aivane__start_recording`).
 - Both present: skip setup. If two AIVane servers are connected (for
   example the Claude Code plugin's cloud server and AIVane Desktop), use the
   tools of the server that has `start_recording`.
-- Missing, and the user is on Windows: install and connect AIVane Desktop by
+- Missing, on Windows or macOS: install and connect AIVane Desktop by
   following [INSTALL-FOR-AGENTS.md](https://github.com/aivanelabs/ai-rpa/blob/main/INSTALL-FOR-AGENTS.md)
   (raw text: `https://raw.githubusercontent.com/aivanelabs/ai-rpa/main/INSTALL-FOR-AGENTS.md`).
   If the user asked you to install or set up Record & Replay, go ahead.
@@ -39,7 +40,7 @@ may prefix them, for example `mcp__aivane__start_recording`).
   the agent is connected to the AIVane cloud server, which cannot record.
   Install AIVane Desktop as above; `--install-config` replaces the `aivane`
   entry. Connect only one AIVane server per client.
-- Not on Windows, or another client (Claude Desktop, ChatGPT, Hermes,
+- Linux, or another client (Claude Desktop, ChatGPT, Hermes,
   OpenClaw): see [../computer-automation/references/setup.md](../computer-automation/references/setup.md).
 - `create_schedule` missing while the other tools exist: AIVane Desktop is
   older than this skill. Run the install script again; it upgrades only when
@@ -47,14 +48,20 @@ may prefix them, for example `mcp__aivane__start_recording`).
 
 ## 2. Record once
 
-1. Choose the mode: `browser` for a website, `windows` for a Windows app.
+1. Choose the mode: `browser` for a website in Chrome or Edge (Safari is not
+   supported yet), `desktop` for a desktop app on Windows or macOS (older
+   AIVane versions accept only the alias `windows`; use it if `desktop` is
+   rejected).
 2. `start_recording` with a target when the user named one:
    `{"mode": "browser", "target": {"url": "https://..."}}` or
-   `{"mode": "windows", "target": {"app": "Excel"}}` (an app name, never a
+   `{"mode": "desktop", "target": {"app": "Excel"}}` (an app name, never a
    path). AIVane selects the target and starts after a visible 3-second
    countdown. Without a target, the user picks it and presses **Record**.
-3. Send the "First browser recording" reply (or one line for a Windows app:
-   do the task, then press **Finish and hand to <agent>**).
+3. Send the "First browser recording" reply (or one line for a desktop app:
+   do the task, then press **Finish and hand to <agent>**). Browser
+   recording needs no system permissions on a Mac. Before the first
+   desktop-app recording on a Mac, or when AIVane reports a missing
+   permission, send the "First Mac app recording" reply.
 4. Call `wait_recording` with the `recording_id`, again and again with the
    same ID while the status is `waiting_for_user` or `recording`, and after a
    client timeout. Only `handed_over` gives an `authoring_id`.
@@ -102,7 +109,8 @@ When the user wants the task done for every row of an Excel file (.xlsx):
 1. `begin_revision` with the `automation_id` and a `request` naming the file
    path, the sheet if known, and which columns fill which fields, for example
    `"Repeat the steps once per row of C:\\Users\\me\\orders.xlsx; fill Order
-   number from column 'Order'"`. Ask for the file path if you do not have it.
+   number from column 'Order'"` (on a Mac, a path such as
+   `/Users/me/orders.xlsx`). Ask for the file path if you do not have it.
 2. `wait_authoring` until `ready`, then follow the workspace guide; it
    inspects the workbook and adds a row loop (`apply-row-loop`). Save with
    `save_automation` as in step 2.6.
@@ -117,14 +125,19 @@ Use `begin_revision` the same way for any other change the user asks for
 
 - Schedule: `create_schedule` with `automation_id`, a `schedule` built from
   the user's words, and `inputs` if needed: `{"every": "day", "at": "09:00"}`,
-  `{"every": "hours", "n": 2}` or `{"cron": "0 9 * * 1-5"}` (local time).
-  Omit `target` to run on this computer (it must be on at that time);
-  `"cloud"` runs in AIVane Cloud. Confirm the time in one line.
+  `{"every": "hours", "n": 2}` (minutes work too) or a fixed daily
+  `{"cron": "0 9 * * *"}`, in local time. Omit `target` to run on this
+  computer (it must be on at that time). `"cloud"` runs in AIVane Cloud and
+  needs sign-in and a successful cloud schedule test with the same inputs in
+  AIVane Desktop. Confirm the time in one line.
   `list_schedules` shows them; `delete_schedule` after the user confirms.
-- Webhook: `create_webhook` with `automation_id` (and fixed `inputs` if
-  needed) returns a trigger URL once. Give it to the user once, say it works
-  like a password, and never repeat it later. Webhooks run in AIVane Cloud
-  and need the user signed in to AIVane. `list_webhooks`; `delete_webhook`
+- Webhook: `create_webhook` with `automation_id` (and `inputs` for the
+  request body if needed) returns the POST URL, the request body and, once,
+  a bearer secret. Give them to the user once, say the secret works like a
+  password and belongs in the calling service, and never repeat it later.
+  Webhooks run in AIVane Cloud: the user must be signed in, and the
+  automation must be published and verified for webhooks in AIVane; if
+  AIVane says it is not, relay that step. `list_webhooks`; `delete_webhook`
   after the user confirms.
 - When AIVane answers that the plan does not include this (for example
   `PLAN_REQUIRED`), relay its plain message and its one next step. Do not
@@ -160,11 +173,14 @@ first time it applies.
 > Record & Replay is installed. Restart <agent>, then tell me what to record,
 > for example "Record me downloading this month's invoice from example.com".
 >
-> For websites, add the AIVane extension to the browser you use:
+> For websites, add the AIVane extension to Chrome or Edge:
 > [Chrome Web Store](https://chromewebstore.google.com/detail/gaeifnpdkgmchkdfilibapkdiecaelmg)
-> (Edge: [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/amieamibkealafbdpndfjnjehadmfbbe)),
+> or [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/amieamibkealafbdpndfjnjehadmfbbe),
 > click **Add**, in the browser profile where you are signed in to those
-> sites. Not needed for Windows apps.
+> sites. Not needed for desktop apps.
+
+On a Mac whose default browser is Safari, add: "Safari is not supported yet;
+use Chrome or Edge."
 
 **First browser recording**
 
@@ -182,6 +198,18 @@ part of "After install".
 
 The second line appears only after the first saved recording; later saves get
 the first line only.
+
+**First Mac app recording** (only before the first desktop-app recording on
+a Mac, or when AIVane reports a missing permission; never for browser
+recordings)
+
+> To record Mac apps, open System Settings > Privacy & Security and turn on
+> "AIVane Automation" under Accessibility and under Input Monitoring (and
+> under Screen Recording for screenshots). Then tell me to start again.
+
+On macOS 12 the path is System Preferences > Security & Privacy > Privacy;
+on macOS 15 and later, Screen Recording is named "Screen & System Audio
+Recording".
 
 **First upload step** (a task first chooses a file to upload, or AIVane
 reports that the browser blocked choosing the file)

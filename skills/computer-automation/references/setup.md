@@ -62,9 +62,9 @@ token the user creates in AIVane under Settings > AI tools; the user pastes it
 into their client config. Never ask for the token in chat. Current
 instructions: https://aivane.net/docs/ai-tools/
 
-## Local desktop server (Windows)
+## Local desktop server (Windows and macOS)
 
-An agent on Windows can install and connect AIVane Desktop by itself with
+An agent can install and connect AIVane Desktop by itself with
 [INSTALL-FOR-AGENTS.md](https://github.com/aivanelabs/ai-rpa/blob/main/INSTALL-FOR-AGENTS.md)
 (Codex, Claude Code, Cursor). Manual setup:
 

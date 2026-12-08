@@ -1,8 +1,8 @@
 ---
 name: computer-automation
-description: "Record and replay, run and create reusable browser and Windows desktop automations from an AI agent with AIVane (MCP): web scraping and data extraction to CSV, Excel or Google Sheets, form filling, signing in to portals and downloading reports or invoices, repeated price and stock checks, and Windows app steps. Use when the user wants to automate a repetitive computer task once and rerun it, run a saved AIVane automation, check or stop a run, read its outputs and files, or connect AIVane to Claude Code, Codex, Cursor, Hermes or OpenClaw. Do not use for writing Playwright, Selenium or Puppeteer code by hand, for one-off browsing you can do with your own browser tools, or for Android phone control over LAN (use the agent-android skill)."
+description: "Record and replay, run and create reusable browser and desktop app automations from an AI agent with AIVane (MCP): web scraping and data extraction to CSV, Excel or Google Sheets, form filling, signing in to portals and downloading reports or invoices, repeated price and stock checks, and Windows app steps. Use when the user wants to automate a repetitive computer task once and rerun it, run a saved AIVane automation, check or stop a run, read its outputs and files, or connect AIVane to Claude Code, Codex, Cursor, Hermes or OpenClaw. Do not use for writing Playwright, Selenium or Puppeteer code by hand, for one-off browsing you can do with your own browser tools, or for Android phone control over LAN (use the agent-android skill)."
 license: MIT
-compatibility: Needs network access and a free AIVane account (cloud server https://app.aivane.net/mcp, OAuth sign-in). Local authoring needs the AIVane desktop app for Windows from https://aivane.net/download.
+compatibility: Needs network access and a free AIVane account (cloud server https://app.aivane.net/mcp, OAuth sign-in). Local authoring needs the AIVane desktop app for Windows or macOS from https://aivane.net/download.
 metadata:
   homepage: https://aivane.net/docs/ai-tools/
   repository: https://github.com/aivanelabs/ai-rpa
@@ -32,7 +32,7 @@ reload the client. Skip setup when the tools are already present.
 - **Cloud server** (any OS): runs automations in AIVane's cloud browser.
   Tools: `list_automations`, `run_automation`, `get_run`, `list_runs`,
   `stop_run`, `describe_automation`.
-- **Local desktop server** (Windows desktop app): runs automations on the
+- **Local desktop server** (AIVane Desktop for Windows or macOS): runs automations on the
   user's computer and can build new ones from a recording or a described
   browser task. Tools: `list_automations`, `run_automation`, `get_run`,
   `stop_run`, plus authoring tools `start_recording`, `wait_recording`,
@@ -82,7 +82,7 @@ before the cloud server can run it.
 
 ## Create a new automation
 
-On Windows with the local server, the `record-replay` skill covers the full
+With the local server, the `record-replay` skill covers the full
 journey (record, save, replay, spreadsheet batch, schedules, webhooks,
 repairs) if it is installed. The short version follows.
 
@@ -98,7 +98,7 @@ it as above.
 
 1. `start_recording`, then follow its `recording_id` with `wait_recording`.
    When the user names a site or an app, pass a target hint:
-   `target: {"url": ...}` for browser mode or `{"app": ...}` for windows
+   `target: {"url": ...}` for browser mode or `{"app": ...}` for desktop
    mode. AIVane then selects that target and starts after a short visible
    countdown. Without a hint the user picks the target and presses Record.
 2. Tell the user to perform the task once (pressing Record first if there was
