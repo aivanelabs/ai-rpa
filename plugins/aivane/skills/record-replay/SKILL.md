@@ -98,6 +98,11 @@ To cancel, call `cancel_authoring` with the `authoring_id`, or the
    see the result, or a run failed, call `get_run` with
    `{"run_id": ..., "include_screenshot": true}` and show the screenshot. On
    failure give the plain cause and the one next step.
+6. When a run fails, fix the automation, not the task: do not finish the task
+   yourself with your own browser or computer-use tools unless the user
+   explicitly asks you to do it manually this once. Offer to fix the step
+   (`begin_revision` with the failure as the request, then `save_automation`)
+   and run it again, so the next replay works without you.
 
 `stop_run` only when the user asks; then check with `get_run`. `list_runs`
 finds recent runs and lost `run_id`s.
