@@ -1,29 +1,30 @@
-# Install Record & Replay for Windows (instructions for AI agents)
+# Install Record & Replay (instructions for AI agents)
 
-You are an AI agent (Codex, Claude Code or Cursor) on Windows, and the user
-asked you to install Record & Replay from this repository. Record & Replay is
-provided by the AIVane plugin: AIVane Desktop records a task once and replays
-it on this computer, so later runs are fast and use no tokens. It is not a
-built-in feature of your agent; do not describe it as one.
+You are an AI agent (Codex, Claude Code or Cursor) on the user's computer, and
+the user asked you to install Record & Replay from this repository. Record &
+Replay is provided by the AIVane plugin: AIVane Desktop records a task once
+and replays it on this computer, so later runs are faster and use no tokens.
+It is not a built-in feature of your agent; do not describe it as one.
 
 Do every step yourself. The user only restarts the agent at the end. Do not
 show the user commands, paths or setup notes unless a step fails.
 
-Requirements: Windows 10 or 11 (x64), internet access. On macOS or Linux,
-stop and point the user to "Other ways to connect" in the
+Requirements: internet access and AIVane Desktop's system: Windows 10 or 11
+(x64), or macOS 12 or later (Apple silicon or Intel). On Linux, stop and point
+the user to "Other ways to connect" in the
 [README](README.md#other-ways-to-connect) instead.
 
 If your sandbox blocks network access or writing outside the workspace, ask
 the user to approve the commands below: they download from `aivane.net`,
-write to `%TEMP%`, `%LOCALAPPDATA%\Programs\AIVane` and your own MCP config
-file, and nothing else.
+write to a temporary folder, the AIVane application folder and your own MCP
+config file, and nothing else.
 
 ## 1. Install the skills
 
 Pick your agent ID: `codex`, `claude-code` or `cursor`. Install both skills
 globally (Node.js 18+ required):
 
-```powershell
+```bash
 npx -y skills add aivanelabs/ai-rpa -g -a codex -y -s record-replay computer-automation
 ```
 
@@ -31,18 +32,25 @@ Replace `codex` with your agent ID. If `npx` is not available, copy the two
 folders `skills/record-replay` and `skills/computer-automation` of this
 repository (download
 `https://github.com/aivanelabs/ai-rpa/archive/refs/heads/main.zip` if you have
-no checkout) into your agent's user skills folder:
+no checkout) into your agent's user skills folder (`~` is `%USERPROFILE%` on
+Windows):
 
 | Agent | User skills folder |
 | --- | --- |
-| Codex | `%USERPROFILE%\.agents\skills\` |
-| Claude Code | `%USERPROFILE%\.claude\skills\` |
-| Cursor | `%USERPROFILE%\.cursor\skills\` |
+| Codex | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| Cursor | `~/.cursor/skills/` |
 
 Skip this step when the skills are already installed, for example through the
 Codex or Claude Code plugin from this repository.
 
 ## 2-3. Install AIVane Desktop and connect it
+
+Use the section for the user's system: [Windows](#windows) or
+[macOS](#macos). Both scripts end with the line `AIVANE_INSTALL_OK`, or
+`AIVANE_INSTALL_FAILED: <reason and next step>`.
+
+### Windows
 
 Save the script below as `%TEMP%\aivane-install.ps1` and run it with your
 agent ID. Wait for it to finish (a first install takes a few minutes):
@@ -69,8 +77,6 @@ What it does:
   Claude Code `%USERPROFILE%\.claude.json`, Cursor
   `%USERPROFILE%\.cursor\mcp.json`), keeps everything else and makes a
   one-time backup.
-- Ends with the line `AIVANE_INSTALL_OK`, or `AIVANE_INSTALL_FAILED: <reason
-  and next step>`.
 
 ```powershell
 # aivane-install.ps1: install or upgrade AIVane Desktop and connect it to one AI agent.
@@ -224,6 +230,207 @@ Write-Output 'AIVANE_INSTALL_OK'
 If the script fails, give the user its one-line reason in plain words and
 nothing else. Do not retry more than once without new information.
 
+### macOS
+
+Save the script below as `$TMPDIR/aivane-install.sh` and run it with your
+agent ID. Wait for it to finish (a first install takes a few minutes):
+
+```bash
+bash "$TMPDIR/aivane-install.sh" codex
+```
+
+What it does:
+
+- Picks the download for this Mac (`sysctl -n hw.optional.arm64`: Apple
+  silicon or Intel).
+- Checks whether `AIVane.app` is installed in `/Applications` or
+  `~/Applications`. If it is, it upgrades only when the installed version
+  (`CFBundleShortVersionString`) is older than the newest release; before
+  replacing it, it asks the running app to close normally
+  (`AIVane --request-exit`). It never stops AIVane or any other process
+  itself.
+- Otherwise it downloads the newest DMG from
+  `https://aivane.net/downloads/macos/<arm64|x64>/latest`, checks it against
+  the published SHA-256 file (or, if none is published, the Gatekeeper
+  verdict for the app), copies `AIVane.app` into `/Applications` (or
+  `~/Applications` when `/Applications` is not writable) and removes the
+  download quarantine flag. No administrator password is needed.
+- Runs AIVane's own `--install-config <client>` with the Java bundled in the
+  app, which adds or replaces only the `aivane` MCP server entry in your
+  config file (Codex `~/.codex/config.toml`, Claude Code `~/.claude.json`,
+  Cursor `~/.cursor/mcp.json`), keeps everything else and makes a one-time
+  backup.
+
+```bash
+#!/bin/bash
+# aivane-install.sh: install or upgrade AIVane Desktop on macOS and connect it to one AI agent.
+set -u
+CLIENT="${1:-}"
+case "$CLIENT" in
+  codex|claude-code|cursor) ;;
+  *) echo "Usage: bash aivane-install.sh codex|claude-code|cursor"; exit 2 ;;
+esac
+
+SITE="https://aivane.net"
+MANUAL="download AIVane from https://aivane.net/download and install it, then run this script again"
+WORK=""
+MOUNT=""
+
+fail() {
+  echo "AIVANE_INSTALL_FAILED: $1"
+  exit 1
+}
+cleanup() {
+  if [ -n "$MOUNT" ]; then hdiutil detach -quiet "$MOUNT" >/dev/null 2>&1; fi
+  if [ -n "$WORK" ]; then rm -rf "$WORK"; fi
+}
+trap cleanup EXIT
+
+# 0.6.29 -> 000000000006000029999999 (a release sorts after its previews); 0.6.29-preview.1 -> ...000001
+version_key() {
+  local v="$1" core pre a b c
+  core="${v%%-*}"
+  if [ "$core" != "$v" ]; then pre="${v##*[!0-9]}"; pre="${pre:-0}"; else pre=999999; fi
+  IFS=. read -r a b c _ <<< "$core"
+  case "${a:-x}${b:-x}${c:-x}" in *[!0-9]*) return 1 ;; esac
+  printf '%06d%06d%06d%06d' "$((10#$a))" "$((10#$b))" "$((10#$c))" "$((10#$pre))"
+}
+version_older() { # true when $1 is older than $2
+  local x y
+  x=$(version_key "$1") || return 1
+  y=$(version_key "$2") || return 1
+  [[ "$x" < "$y" ]]
+}
+
+[ "$(uname -s)" = "Darwin" ] || fail "This script is for macOS."
+if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then ARCH=arm64; else ARCH=x64; fi
+
+# What is installed now?
+APP=""
+for dir in /Applications "$HOME/Applications"; do
+  if [ -d "$dir/AIVane.app" ]; then APP="$dir/AIVane.app"; break; fi
+done
+INSTALLED=""
+if [ -n "$APP" ]; then
+  INSTALLED=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist" 2>/dev/null)
+fi
+
+# Which DMG is the newest? Read the redirect without downloading.
+DMG_URL=$(curl -fsS -o /dev/null -w '%{redirect_url}' "$SITE/downloads/macos/$ARCH/latest" 2>/dev/null)
+if [ -z "$DMG_URL" ]; then
+  # Fallback: the plain-text hint names the current versioned DMG for each Mac type.
+  HINT=$(curl -fsS "$SITE/downloads/macos/latest" 2>/dev/null)
+  DMG_URL=$(printf '%s\n' "$HINT" | grep -Eo "(https://aivane\.net)?/downloads/macos/[^[:space:]\"'<>]*-macos-$ARCH\.dmg" | head -n 1)
+  case "$DMG_URL" in /*) DMG_URL="$SITE$DMG_URL" ;; esac
+fi
+LATEST=""
+DMG_NAME=""
+if [ -n "$DMG_URL" ]; then
+  DMG_NAME=$(basename "$DMG_URL")
+  case "$DMG_NAME" in
+    AIVane-*-macos-$ARCH.dmg) LATEST="${DMG_NAME#AIVane-}"; LATEST="${LATEST%-macos-$ARCH.dmg}" ;;
+    *) fail "aivane.net named an unexpected download ($DMG_NAME). $MANUAL." ;;
+  esac
+fi
+
+if [ -n "$APP" ]; then
+  if [ -z "$DMG_URL" ]; then
+    echo "Could not check for a newer AIVane; keeping the installed version."
+    NEED_INSTALL=0
+  elif [ -n "$INSTALLED" ] && version_older "$INSTALLED" "$LATEST"; then
+    echo "Upgrading AIVane $INSTALLED to $LATEST."
+    NEED_INSTALL=1
+  else
+    echo "AIVane Desktop is already installed and up to date."
+    NEED_INSTALL=0
+  fi
+else
+  [ -n "$DMG_URL" ] || fail "Could not reach aivane.net or find the newest AIVane. Check the internet connection and run this again, or $MANUAL."
+  NEED_INSTALL=1
+fi
+
+if [ "$NEED_INSTALL" = "1" ]; then
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/aivane-install.XXXXXX") || fail "Could not create a temporary folder."
+  DMG="$WORK/$DMG_NAME"
+  curl -fL --retry 2 -sS -o "$DMG" "$DMG_URL" || fail "The download failed. Check the internet connection and run this again."
+
+  EXPECTED=$(curl -fsS "$DMG_URL.sha256" 2>/dev/null | awk '{print $1}')
+  if [ -n "$EXPECTED" ]; then
+    ACTUAL=$(shasum -a 256 "$DMG" | awk '{print $1}')
+    [ "$ACTUAL" = "$EXPECTED" ] || fail "The downloaded DMG does not match its published checksum. Run this again; if it repeats, $MANUAL."
+  else
+    echo "No published checksum; checking the app with Gatekeeper instead."
+  fi
+
+  MOUNT="$WORK/mount"
+  mkdir -p "$MOUNT"
+  hdiutil attach -nobrowse -readonly -quiet -mountpoint "$MOUNT" "$DMG" || { MOUNT=""; fail "macOS could not open the downloaded DMG. Run this again; if it repeats, $MANUAL."; }
+  [ -d "$MOUNT/AIVane.app" ] || fail "The DMG does not contain AIVane.app. $MANUAL."
+  if [ -z "$EXPECTED" ]; then
+    spctl --assess --type execute "$MOUNT/AIVane.app" >/dev/null 2>&1 || fail "The app has no published checksum and Gatekeeper did not accept it. $MANUAL."
+  fi
+
+  # Ask a running AIVane to close normally before replacing it. Never kill it.
+  if [ -n "$APP" ]; then
+    OLD_EXE="$APP/Contents/MacOS/AIVane"
+    "$OLD_EXE" --exit-protocol-version >/dev/null 2>&1
+    if [ "$?" != "10" ]; then
+      pgrep -f "$OLD_EXE" >/dev/null 2>&1 && fail "This AIVane version cannot be closed automatically. Quit AIVane from its menu bar icon (Quit), then run this again."
+    else
+      "$OLD_EXE" --request-exit >/dev/null 2>&1
+      case "$?" in
+        0) ;;
+        20) fail "The AIVane exit was cancelled, so nothing was replaced. Run this again when you are ready to close AIVane." ;;
+        21) fail "AIVane is already closing. Wait a moment, then run this again." ;;
+        23) fail "AIVane did not confirm that it closed (it may be waiting for an answer in its window). Answer it, then run this again." ;;
+        *) fail "AIVane could not confirm a normal exit, so nothing was replaced. Quit AIVane from its menu bar icon, then run this again." ;;
+      esac
+    fi
+  fi
+
+  if [ -n "$APP" ]; then
+    DEST=$(dirname "$APP")
+  elif [ -w /Applications ]; then
+    DEST=/Applications
+  else
+    DEST="$HOME/Applications"
+  fi
+  mkdir -p "$DEST" || fail "Could not create $DEST."
+  [ -w "$DEST" ] || fail "$DEST is not writable. Move AIVane.app from the downloaded DMG to Applications yourself, then run this again."
+
+  NEW="$DEST/.AIVane.app.installing"
+  OLD="$DEST/.AIVane.app.previous"
+  rm -rf "$NEW" "$OLD"
+  ditto "$MOUNT/AIVane.app" "$NEW" || { rm -rf "$NEW"; fail "Copying AIVane.app to $DEST failed (is the disk full?). Free some space, then run this again."; }
+  if [ -d "$DEST/AIVane.app" ]; then
+    mv "$DEST/AIVane.app" "$OLD" || { rm -rf "$NEW"; fail "The installed AIVane.app could not be replaced. Quit AIVane, then run this again."; }
+  fi
+  if ! mv "$NEW" "$DEST/AIVane.app"; then
+    [ -d "$OLD" ] && mv "$OLD" "$DEST/AIVane.app"
+    fail "AIVane.app could not be moved into $DEST. Run this again; if it repeats, $MANUAL."
+  fi
+  rm -rf "$OLD"
+  hdiutil detach -quiet "$MOUNT" >/dev/null 2>&1 && MOUNT=""
+  xattr -dr com.apple.quarantine "$DEST/AIVane.app" 2>/dev/null
+  APP="$DEST/AIVane.app"
+  echo "AIVane Desktop installed in $DEST."
+fi
+
+# Check the installation, then connect the agent.
+JAVA="$APP/Contents/Resources/bundle/jre/bin/java"
+HELPER="$APP/Contents/Resources/bundle/helper/mcp-server.jar"
+if [ ! -x "$JAVA" ] || [ ! -f "$HELPER" ]; then
+  fail "This AIVane installation has no AI tools connection. Install the newest AIVane from https://aivane.net/download, then run this again."
+fi
+if ! "$JAVA" -jar "$HELPER" --install-config "$CLIENT"; then
+  fail "AIVane could not update the $CLIENT config (the message above says why). Fix that and run this again, or open AIVane > Settings > AI tools (MCP) and copy the setup for $CLIENT."
+fi
+echo "AIVANE_INSTALL_OK"
+```
+
+If the script fails, give the user its one-line reason in plain words and
+nothing else. Do not retry more than once without new information.
+
 ## 4. Tell the user to restart
 
 The new tools appear only after the agent restarts. Send exactly this kind of
@@ -232,14 +439,18 @@ message (use your agent's name), then stop:
 > Record & Replay is installed. Restart Codex, then tell me what to record,
 > for example "Record me downloading this month's invoice from example.com".
 >
-> For websites, add the AIVane extension to the browser you use: open
+> For websites, add the AIVane extension to Chrome or Edge:
 > [Chrome Web Store](https://chromewebstore.google.com/detail/gaeifnpdkgmchkdfilibapkdiecaelmg)
-> (Edge: [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/amieamibkealafbdpndfjnjehadmfbbe)),
+> or [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/amieamibkealafbdpndfjnjehadmfbbe),
 > click **Add**, in the browser profile where you are signed in to those
-> sites. Not needed for Windows apps.
+> sites. Not needed for desktop apps.
 
-Do not add further setup notes. Hints such as "Allow access to file URLs" come
-later, only when a task first needs them (see the `record-replay` skill).
+On a Mac whose default browser is Safari, add one line: "Safari is not
+supported yet; use Chrome or Edge."
+
+Do not add further setup notes. Hints such as "Allow access to file URLs" or
+the macOS permissions for recording desktop apps come later, only when a task
+first needs them (see the `record-replay` skill).
 
 After the restart, the `record-replay` skill takes over: check that the
 `start_recording` tool is present and start recording.
