@@ -51,14 +51,17 @@ may prefix them, for example `mcp__aivane__start_recording`).
 1. Choose the mode: `browser` for a website in Chrome or Edge (Safari is not
    supported yet), `desktop` for a desktop app on Windows or macOS (older
    AIVane versions accept only the alias `windows`; use it if `desktop` is
-   rejected).
+   rejected), `android` whenever the user wants to record on their phone or
+   Android device (a phone paired with AIVane Desktop; it takes no target).
 2. `start_recording` with a target when the user named one:
    `{"mode": "browser", "target": {"url": "https://..."}}` or
    `{"mode": "desktop", "target": {"app": "Excel"}}` (an app name, never a
    path). AIVane selects the target and starts after a visible 3-second
    countdown. Without a target, the user picks it and presses **Record**.
 3. Send the "First browser recording" reply (or one line for a desktop app:
-   do the task, then press **Finish and hand to <agent>**). Browser
+   do the task, then press **Finish and hand to <agent>**; for a phone:
+   in AIVane's Recorder page press **Record the phone**, do the task on the
+   phone, then press **Finish and hand to <agent>**). Browser
    recording needs no system permissions on a Mac. Before the first
    desktop-app recording on a Mac, or when AIVane reports a missing
    permission, send the "First Mac app recording" reply.
