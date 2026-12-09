@@ -169,10 +169,23 @@ if (-not $needInstall) {
 
 if ($needInstall) {
   $installer = Join-Path $env:TEMP $fileName
-  try {
-    Invoke-WebRequest -Uri $installerUrl -OutFile $installer -UseBasicParsing
-  } catch {
-    Stop-Install "The download failed ($($_.Exception.Message)). Check the internet connection and run this again."
+  # The installer is about 250 MB: download with curl.exe (built into Windows 10/11), which resumes and retries
+  # after a stalled connection; fall back to Invoke-WebRequest only when curl.exe is missing.
+  $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+  if (Test-Path -LiteralPath $installer) { Remove-Item -LiteralPath $installer -Force }
+  if (Test-Path -LiteralPath $curl) {
+    $ok = $false
+    for ($try = 1; $try -le 5 -and -not $ok; $try++) {
+      & $curl -fL -sS --retry 5 --retry-delay 2 --connect-timeout 30 --speed-limit 10240 --speed-time 60 -C - -o $installer $installerUrl
+      $ok = ($LASTEXITCODE -eq 0)
+    }
+    if (-not $ok) { Stop-Install "The download failed (curl exit $LASTEXITCODE). Check the internet connection and run this again." }
+  } else {
+    try {
+      Invoke-WebRequest -Uri $installerUrl -OutFile $installer -UseBasicParsing
+    } catch {
+      Stop-Install "The download failed ($($_.Exception.Message)). Check the internet connection and run this again."
+    }
   }
 
   # Verify the download: published SHA-256 first, otherwise the Windows signature.
@@ -352,7 +365,7 @@ fi
 if [ "$NEED_INSTALL" = "1" ]; then
   WORK=$(mktemp -d "${TMPDIR:-/tmp}/aivane-install.XXXXXX") || fail "Could not create a temporary folder."
   DMG="$WORK/$DMG_NAME"
-  curl -fL --retry 2 -sS -o "$DMG" "$DMG_URL" || fail "The download failed. Check the internet connection and run this again."
+  curl -fL --retry 5 --retry-delay 2 --speed-limit 10240 --speed-time 60 -C - -sS -o "$DMG" "$DMG_URL" || fail "The download failed. Check the internet connection and run this again."
 
   EXPECTED=$(curl -fsS "$DMG_URL.sha256" 2>/dev/null | awk '{print $1}')
   if [ -n "$EXPECTED" ]; then
