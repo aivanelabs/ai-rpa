@@ -112,7 +112,7 @@ Successful interactive UI actions are recorded on the controlling machine. Inspe
 
 To discard the recorded actions for this endpoint and session, run `agent-android session clear --url http://<device-ip>:8080 --session demo`. Use an explicit session name to select the recording you want to clear.
 
-On an Android APK with the `/executeApplication` binding fix, replay the ZIP with replacement input values:
+Replay the ZIP on the phone with replacement input values (verified with the AIVane app 1.0.33):
 
 ```bash
 agent-android --application-bundle demo-app.zip --url http://<device-ip>:8080 --variables '{"input_1":"new text"}'

@@ -112,7 +112,7 @@ agent-android save demo-app --url http://<device-ip>:8080 --session demo
 
 如要清空指定端点和会话的动作记录，请运行 `agent-android session clear --url http://<device-ip>:8080 --session demo`。
 
-在包含 `/executeApplication` 执行绑定修复的 Android APK 上，可以传入新的参数值来回放 ZIP。
+传入新的参数值即可在手机上回放 ZIP（已在 AIVane 应用 1.0.33 上验证）：
 
 ```bash
 agent-android --application-bundle demo-app.zip --url http://<device-ip>:8080 --variables '{"input_1":"new text"}'
