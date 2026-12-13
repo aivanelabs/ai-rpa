@@ -98,10 +98,10 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 Use the same phone endpoint URL and `--session` name for one-off commands, the REPL, and `save`. The endpoint URL identifies the device for recording. If a phone's address changes, it has a separate recording. A different phone at the same URL shares that recording. Omit `--session` to use `default`, or choose a new name to start a separate recording.
 
-Install the linter from this checkout so `save` has the bundled schemas for `android.press.enter`, `android.touch.drag`, and `android.touch.longPress`. These schemas are missing from PyPI release 0.1.1. Run the install in your active Python environment with its scripts directory on `PATH`.
+`save` also needs the template linter 0.1.2 or later, which bundles the schemas for `android.press.enter`, `android.touch.drag`, and `android.touch.longPress`. Install it in your active Python environment with its scripts directory on `PATH`.
 
 ```bash
-python -m pip install -e clients/template-linter
+python -m pip install "aivane-template-linter>=0.1.2"
 agent-android --launch com.example.app --url http://<device-ip>:8080 --session demo
 agent-android --repl --url http://<device-ip>:8080 --session demo
 # In the REPL, use l to find a field, i <refId> <text> to type, and q to exit.

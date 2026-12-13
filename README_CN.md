@@ -98,10 +98,10 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 单次命令、REPL 和 `save` 使用相同的手机端点 URL 和 `--session` 名称。记录以端点 URL 标识设备。手机地址变更后会使用另一份记录，换成同一地址的另一部手机则会共用原记录。省略 `--session` 时使用 `default`，换一个名称即可单独记录新流程。
 
-从当前代码库安装校验工具，以使用其中的 `android.press.enter`、`android.touch.drag` 和 `android.touch.longPress` 操作定义。PyPI 的 0.1.1 版本缺少这些定义。请在当前 Python 环境中安装，并确保该环境的脚本目录在 `PATH` 中。
+`save` 还需要 0.1.2 或更高版本的模板校验工具，其中包含 `android.press.enter`、`android.touch.drag` 和 `android.touch.longPress` 的操作定义。请在当前 Python 环境中安装，并确保该环境的脚本目录在 `PATH` 中。
 
 ```bash
-python -m pip install -e clients/template-linter
+python -m pip install "aivane-template-linter>=0.1.2"
 agent-android --launch com.example.app --url http://<device-ip>:8080 --session demo
 agent-android --repl --url http://<device-ip>:8080 --session demo
 # In the REPL, use l to find a field, i <refId> <text> to type, and q to exit.
