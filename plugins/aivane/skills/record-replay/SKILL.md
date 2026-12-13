@@ -58,6 +58,13 @@ may prefix them, for example `mcp__aivane__start_recording`).
    `{"mode": "desktop", "target": {"app": "Excel"}}` (an app name, never a
    path). AIVane selects the target and starts after a visible 3-second
    countdown. Without a target, the user picks it and presses **Record**.
+   For a website, always pass its URL, also when you start the recording
+   again (for example after the user installed the extension in another
+   browser), and do not open the site yourself first: AIVane opens it in the
+   browser that has the AIVane extension. When both Chrome and Edge have it,
+   AIVane uses the one it heard from last; if the user wants the other one,
+   ask them to turn the AIVane extension off in the browser they do not want
+   to record.
 3. Send the "First browser recording" reply (or one line for a desktop app:
    do the task, then press **Finish and hand to <agent>**; for a phone:
    in AIVane's Recorder page press **Record the phone**, do the task on the
