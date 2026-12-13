@@ -2,7 +2,7 @@
 
 See the Chinese version at [README_CN.md](README_CN.md).
 
-**AIVane Android REPL Beta** lets you control an Android phone from your desktop or AI agent: inspect UI, tap, type, launch apps, and capture screenshots locally over LAN.
+The **AIVane** Android app lets you control an Android phone from your desktop or AI agent: inspect UI, tap, type, launch apps, and capture screenshots locally over LAN. This guide covers the command-line path, which needs no AIVane Desktop and no account. To record phone tasks with AIVane Desktop and replay them from your agent, see [Android phone automation](../../README.md#android-phone-automation-beta) in the main README.
 
 It consists of a directly installable `agent-android` CLI plus a GitHub-installable [`agent-android` skill](../../skills/agent-android/SKILL.md) for tools such as Codex, Claude Code, and OpenClaw.
 
@@ -21,13 +21,13 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 ## Start Here
 
 - The beta already has a ready-to-install CLI and skill path; use the commands below instead of repo-local script paths.
-- Download APK: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) (an `aivane.apk` build is also checked in at the repository root)
+- Download the app: [aivane.net/download](https://aivane.net/download) (the APK is also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases))
 - Install CLI: `uv tool install aivane-agent-android`
 - Install skill: `npx skills add aivanelabs/ai-rpa --skill agent-android`
 
 ## 3-Step Quickstart
 
-1. Install the APK on your phone and enable the AIVane accessibility service.
+1. Install the app on your phone and enable the AIVane accessibility service. Keep the phone on the same Wi-Fi as the computer and copy its address in AIVane › Settings › LAN control › **Copy address** (tap Start service first if it is stopped). If you set an access code there, add `--token <code>` to every command.
 2. Install the CLI:
 
 ```bash
@@ -64,7 +64,7 @@ agent-android --repl --url http://<device-ip>:8080
 
 Use the CLI directly when you want to manually explore the phone from your desktop:
 
-1. Download the APK from [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)
+1. Download the app from [aivane.net/download](https://aivane.net/download)
 2. Install the CLI with `uv tool install aivane-agent-android`
 3. Run `agent-android --repl --url http://<device-ip>:8080`
 4. In the REPL, use the short loop: `health` -> `apps` -> `la <package>` -> `list` -> one action -> `list`
@@ -163,7 +163,7 @@ See [docs/templates/](../templates/README.md) for authoring guidance and [docs/o
 - Template linter package: `aivane-template-linter`
 - Template linter command: `aivane-template-lint`
 - Skill: [`skills/agent-android/`](../../skills/agent-android/SKILL.md)
-- APK builds: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)
+- App download: [aivane.net/download](https://aivane.net/download) (APK also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases))
 
 ## Android Docs
 

@@ -2,7 +2,7 @@
 
 英文版见 [README.md](README.md)。
 
-**AIVane Android REPL Beta** 让桌面端或 AI agent 控制 Android 手机：查看 UI、点击、输入、启动应用、截图，全部通过局域网本地完成。
+**AIVane** Android 应用让桌面端或 AI agent 控制 Android 手机：查看 UI、点击、输入、启动应用、截图，全部通过局域网本地完成。本指南介绍命令行用法，不需要 AIVane Desktop，也不需要账号。如果想用 AIVane Desktop 录制手机任务、让 agent 回放，请看主 README 的 [Android 手机自动化](../../README_CN.md#android-手机自动化beta)。
 
 它包括一个可直接安装的 `agent-android` CLI，加上一个可从 GitHub 安装的 [`agent-android` skill](../../skills/agent-android/SKILL.md)，面向 Codex、Claude Code、OpenClaw 等工具。
 
@@ -21,13 +21,13 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 ## 从这里开始
 
 - 现在已经有现成可安装的 CLI 和 skill 入口，优先使用下面这些命令，不再把仓库内相对路径脚本当作主入口。
-- 下载 APK：[GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)（仓库根目录也有一个 `aivane.apk` 构建）
+- 下载应用：[aivane.net/download](https://aivane.net/download)（[GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) 也附有 APK）
 - 安装 CLI：`uv tool install aivane-agent-android`
 - 安装 skill：`npx skills add aivanelabs/ai-rpa --skill agent-android`
 
 ## 3 步跑通
 
-1. 在手机上安装 APK，并开启 AIVane 无障碍服务。
+1. 在手机上安装应用，并开启 AIVane 无障碍服务。让手机和电脑连在同一个 Wi-Fi 上，在 AIVane › Settings › LAN control 里点 **Copy address** 复制手机地址（服务停止时先点 Start service）。如果在那里设置了访问码，每条命令都要加 `--token <访问码>`。
 2. 安装 CLI：
 
 ```bash
@@ -64,7 +64,7 @@ agent-android --repl --url http://<device-ip>:8080
 
 如果你想在桌面端手动控制手机，直接用 CLI：
 
-1. 从 [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) 下载 APK
+1. 从 [aivane.net/download](https://aivane.net/download) 下载应用
 2. 用 `uv tool install aivane-agent-android` 安装 CLI
 3. 运行 `agent-android --repl --url http://<device-ip>:8080`
 4. 在 REPL 中按这个短循环操作：`health` -> `apps` -> `la <package>` -> `list` -> 一个动作 -> `list`
@@ -163,7 +163,7 @@ aivane-template-lint my-app -r
 - 模板 linter 包名：`aivane-template-linter`
 - 模板 linter 命令：`aivane-template-lint`
 - Skill：[`skills/agent-android/`](../../skills/agent-android/SKILL.md)
-- APK 下载：[GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)
+- 应用下载：[aivane.net/download](https://aivane.net/download)（[GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) 也附有 APK）
 
 ## Android 文档
 

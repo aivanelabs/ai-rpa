@@ -13,6 +13,8 @@ Runtime prerequisites:
 - `agent-android` is available on `PATH`
 - if it is missing, install the CLI with `uv tool install aivane-agent-android`; then run `uv tool update-shell` if the command is still not found
 - the user has provided a trusted device URL such as `http://<device-ip>:8080`; use the phone-side configured port if it is not `8080`
+- if the user does not know the URL, tell them where to find it: in the AIVane app, Settings › LAN control › **Copy address** (tap **Start service** first if it is stopped); the app's home screen does not show it
+- if the phone has an access code (LAN control › Port and access code), ask the user for it and pass `--token <code>` on every command; a `401 Unauthorized token` reply means the code is missing or wrong
 
 The public path is local-first:
 
@@ -267,7 +269,7 @@ Use the REPL for exploratory tasks and smoke runs. Short aliases and long names 
 
 - If an `agent-android` command fails, first check whether the AIVane app or phone-side API service has exited.
 - If `agent-android` is not found, run `uv tool update-shell`, reopen the terminal, and retry.
-- Re-open the app or restart the phone-side service, then retry `curl http://<device-ip>:8080/health`.
+- Re-open the app or restart the phone-side service (Settings › LAN control › Start service), then retry `curl http://<device-ip>:8080/health`.
 - If `health` works but UI commands fail, run `ss` to force-refresh the tree before tapping or inputting.
 - If `tx` or `ix` fails, run `vx <xpath>` and make sure the XPath resolves to exactly one runtime match.
 - If screenshots fail the first time, confirm the on-device MediaProjection permission prompt was accepted.

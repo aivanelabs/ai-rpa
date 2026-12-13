@@ -1,17 +1,18 @@
-# Installing the Android REPL Beta
+# Installing the AIVane Android app for agent-android
 
-This guide covers the public prerequisites for running the agent-android beta (AI Mobile Automation).
+This guide covers the prerequisites for controlling an Android phone over LAN with the `agent-android` CLI and skill (beta). It needs no AIVane Desktop and no AIVane account.
 
-## 1. Install the APK
+## 1. Install the app
 
-1. Download the APK from the [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) page for `aivanelabs/ai-rpa`.
+1. Download the AIVane Android app from [aivane.net/download](https://aivane.net/download) (the APK is also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)).
 2. Enable `Install unknown apps` for your browser or file manager.
 3. Install the APK on your Android device; it will appear as **AIVane** in the launcher.
 
 ## 2. Connect to the same LAN
 
 - Make sure the desktop/laptop and phone are on the same Wi-Fi network (no VPN/proxy).
-- Note the phone’s local IP (e.g., `192.168.3.207`), and keep the REPL port as `8080`.
+- Find the phone's address in the AIVane app: Settings › LAN control. It shows the address (for example `http://192.168.3.207:8080`) while the service runs; tap **Copy address**, or **Start service** first if it is stopped.
+- If you set an access code in LAN control › Port and access code, add `--token <code>` to every `agent-android` command (or `curl -H "X-Api-Token: <code>"`).
 - Confirm connectivity with `adb connect <ip>:5555` (optional) and `curl http://<ip>:8080/health`.
 
 ## Why this beta uses the phone as the server
@@ -60,7 +61,7 @@ If you are not using ADB, do this manually on the phone before moving on:
 1. Open the AIVane app.
 2. Enable the AIVane accessibility service.
 3. Keep the app open long enough for the local service to come up.
-4. Find the phone's Wi-Fi IP address.
+4. Open Settings › LAN control and tap **Copy address** (or **Start service** if it is stopped).
 5. Confirm `curl http://<device-ip>:8080/health` returns JSON.
 
 ## 4. Run the first smoke
