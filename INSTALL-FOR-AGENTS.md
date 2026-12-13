@@ -14,10 +14,35 @@ Requirements: internet access and AIVane Desktop's system: Windows 10 or 11
 the user to "Other ways to connect" in the
 [README](README.md#other-ways-to-connect) instead.
 
-If your sandbox blocks network access or writing outside the workspace, ask
-the user to approve the commands below: they download from `aivane.net`,
-write to a temporary folder, the AIVane application folder and your own MCP
-config file, and nothing else.
+## 0. Check that you can install outside your sandbox
+
+Installing a desktop app writes outside your workspace (the skills folder, the
+AIVane application folder, the Windows registry, your own MCP config file) and
+downloads from `aivane.net`. A command sandbox that blocks this cannot be
+worked around step by step: on Windows, Codex's sandbox cannot add extra
+writable folders even after the user approves them, and `curl` cannot open
+HTTPS inside it.
+
+So first run one harmless check outside the workspace:
+
+- Windows: `New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\AIVane-install-check" | Out-Null; Remove-Item "$env:LOCALAPPDATA\AIVane-install-check"`
+- macOS: `mkdir -p "$HOME/.aivane-install-check" && rmdir "$HOME/.aivane-install-check"`
+
+If it fails, or your commands are known to run sandboxed or offline (for
+Codex: any permission mode other than Full access), do not try the steps
+below and do not request folder permissions one by one. If you can ask to run
+one command outside the sandbox, ask for that once for the whole setup.
+Otherwise send exactly this kind of message (use your agent's name) and stop:
+
+> Installing AIVane needs full access for one step. Switch this chat to
+> **Full access** (Codex: the permission menu below the message box), then
+> say "continue".
+
+When the user continues, run the check again and go on. If the user does not
+want to give full access, download the installer from
+`https://aivane.net/download` for them only if you can; otherwise ask them to
+install AIVane from there, then open AIVane > Settings > AI tools (MCP) and
+follow the steps for your agent.
 
 ## 1. Install the skills
 
