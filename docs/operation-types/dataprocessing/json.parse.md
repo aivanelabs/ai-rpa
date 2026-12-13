@@ -34,6 +34,7 @@
     },
     {
       "name": "output",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "The name of the output variable that holds the processing results."
@@ -75,6 +76,34 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Run JSON {operation}{input}{path}{output}",
+      "tokens": {
+        "operation": {
+          "param": "operation",
+          "kind": "value"
+        },
+        "input": {
+          "param": "input",
+          "kind": "value",
+          "prefix": " on "
+        },
+        "path": {
+          "param": "path",
+          "kind": "value",
+          "prefix": ", path "
+        },
+        "output": {
+          "firstOf": [
+            "output"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

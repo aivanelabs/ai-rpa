@@ -35,6 +35,25 @@
       "targetLabel",
       "condition"
     ]
+  },
+  "display": {
+    "summary": {
+      "template": "Jump to {target}{condition}",
+      "tokens": {
+        "target": {
+          "firstOf": [
+            "targetLabel",
+            "targetIndex"
+          ],
+          "kind": "value"
+        },
+        "condition": {
+          "param": "condition",
+          "kind": "value",
+          "prefix": " when "
+        }
+      }
+    }
   }
 }
 ---

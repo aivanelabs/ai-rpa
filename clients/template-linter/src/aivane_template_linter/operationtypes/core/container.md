@@ -21,6 +21,17 @@
     "nestedOperations": [
       "operations"
     ]
+  },
+  "display": {
+    "summary": {
+      "template": "Run {operations} nested steps",
+      "tokens": {
+        "operations": {
+          "kind": "number",
+          "countOps": "operations"
+        }
+      }
+    }
   }
 }
 ---

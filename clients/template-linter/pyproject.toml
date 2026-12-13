@@ -51,4 +51,5 @@ aivane_template_linter = [
   "operationtypes/**/*.md",
   "operationtypes/*.md",
   "operationtypes/*.json",
+  "guardconditions/*.md",
 ]

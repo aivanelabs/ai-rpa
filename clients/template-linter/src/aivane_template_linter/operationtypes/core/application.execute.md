@@ -45,7 +45,30 @@
       "defaultValue": false,
       "description": "Whether to continue the current template when the target application fails to execute."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Call application {applicationId}{version}{continueOnFailure}",
+      "tokens": {
+        "applicationId": {
+          "param": "applicationId",
+          "kind": "template"
+        },
+        "version": {
+          "param": "applicationVersion",
+          "kind": "value",
+          "prefix": " version "
+        },
+        "continueOnFailure": {
+          "when": {
+            "param": "continueOnFailure",
+            "equals": true
+          },
+          "text": ", continue on failure"
+        }
+      }
+    }
+  }
 }
 ---
 

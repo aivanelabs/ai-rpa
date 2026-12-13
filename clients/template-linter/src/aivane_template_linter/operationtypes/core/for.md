@@ -24,6 +24,7 @@
     },
     {
       "name": "variable",
+      "variableBinding": "LOOP_NAME",
       "type": "string",
       "required": false,
       "defaultValue": "i",
@@ -73,6 +74,7 @@
     },
     {
       "name": "indexVariable",
+      "variableBinding": "LOOP_NAME",
       "type": "string",
       "required": false,
       "description": "The variable name that holds the current index."
@@ -99,6 +101,31 @@
     "nestedOperations": [
       "operations"
     ]
+  },
+  "display": {
+    "summary": {
+      "template": "For {variable} over {type}, run {operations} steps{maxIterations}",
+      "tokens": {
+        "variable": {
+          "param": "variable",
+          "kind": "value"
+        },
+        "type": {
+          "param": "type",
+          "kind": "value"
+        },
+        "operations": {
+          "kind": "number",
+          "countOps": "operations"
+        },
+        "maxIterations": {
+          "param": "maxIterations",
+          "kind": "number",
+          "prefix": ", max ",
+          "whenNonDefault": true
+        }
+      }
+    }
   }
 }
 ---

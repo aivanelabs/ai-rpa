@@ -30,6 +30,26 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Assert {actual} contains {expected}{message}",
+      "tokens": {
+        "actual": {
+          "param": "actual",
+          "kind": "value"
+        },
+        "expected": {
+          "param": "expected",
+          "kind": "value"
+        },
+        "message": {
+          "param": "message",
+          "kind": "value",
+          "prefix": ", message "
+        }
+      }
+    }
   }
 }
 ---

@@ -20,15 +20,34 @@
       "name": "data",
       "type": "any",
       "required": true,
-      "description": "Enter data."
+      "description": "Input to the JSONata expression. Objects and arrays can contain workflow references such as {\"city\": \"${city}\", \"rows\": \"${allRows}\"}. A whole-value reference keeps its type, so rows is passed as an array."
     },
     {
       "name": "outputVariable",
+      "variableBinding": "NAME",
       "type": "string",
       "required": false,
       "description": "The name of the variable that holds the conversion result."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Transform data with JSONata {expression}{output}",
+      "tokens": {
+        "expression": {
+          "param": "expression",
+          "kind": "value"
+        },
+        "output": {
+          "firstOf": [
+            "outputVariable"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
+  }
 }
 ---
 

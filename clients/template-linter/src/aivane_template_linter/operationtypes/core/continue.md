@@ -24,6 +24,17 @@
   ],
   "constraints": {
     "requiresLoopContext": true
+  },
+  "display": {
+    "summary": {
+      "template": "Continue {levels} loop level",
+      "tokens": {
+        "levels": {
+          "param": "levels",
+          "kind": "number"
+        }
+      }
+    }
   }
 }
 ---

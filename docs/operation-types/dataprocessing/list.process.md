@@ -57,12 +57,14 @@
     },
     {
       "name": "output",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "The name of the output variable that holds the processing results."
     },
     {
       "name": "list",
+      "variableBinding": "NAME",
       "type": [
         "array",
         "string"
@@ -214,6 +216,34 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Run list {operation}{list}{element}{output}",
+      "tokens": {
+        "operation": {
+          "param": "operation",
+          "kind": "value"
+        },
+        "list": {
+          "param": "list",
+          "kind": "value",
+          "prefix": " on "
+        },
+        "element": {
+          "param": "element",
+          "kind": "value",
+          "prefix": ", element "
+        },
+        "output": {
+          "firstOf": [
+            "output"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

@@ -18,6 +18,7 @@
     },
     {
       "name": "variableName",
+      "variableBinding": "NAME",
       "type": "string",
       "default": "__file_exists__",
       "description": "The variable name to save the inspection results."
@@ -25,6 +26,21 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Check file exists {filePath} -> {variableName}",
+      "tokens": {
+        "filePath": {
+          "param": "filePath",
+          "kind": "value"
+        },
+        "variableName": {
+          "param": "variableName",
+          "kind": "value"
+        }
+      }
+    }
   }
 }
 ---

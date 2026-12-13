@@ -77,3 +77,15 @@ Tag release:
 3. Watch the GitHub Actions release workflow.
 4. Verify the package appears on PyPI.
 5. Verify `uv tool install aivane-template-linter` on a clean machine.
+
+## Skills and plugin
+
+1. After changing `skills/record-replay` or `skills/computer-automation`, run `python scripts/sync_plugin_skills.py` and raise `"version"` in both `plugins/aivane/plugin.json` and `plugins/aivane/.claude-plugin/plugin.json`, so plugin users receive the change.
+2. Republish every changed skill that is listed on ClawHub (`computer-automation`, `record-replay`, `agent-android`) with a bumped version, and wait until its moderation is clean.
+3. skills.sh and Hermes read this repository directly; nothing to submit.
+
+## Repository release and Android APK
+
+1. Move the `[Unreleased]` section of `CHANGELOG.md` to the new version and date.
+2. Create the GitHub Release from `main` with those notes and attach the current Android APK, `AIVane-<version>-android.apk`, downloaded from aivane.net/download and checked against its published SHA-256. The repository itself does not track APK files.
+3. A new Android app version alone gets a patch release with a one-line note, so the latest Release always carries the APK that aivane.net offers.

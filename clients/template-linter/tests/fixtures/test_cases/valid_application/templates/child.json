@@ -12,7 +12,8 @@
     {
       "operationType": "console.write",
       "parameters": {
-        "message": "${message}"
+        "message": "${message}",
+        "level": "INFO"
       }
     }
   ]

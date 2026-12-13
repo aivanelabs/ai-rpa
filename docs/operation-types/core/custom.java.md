@@ -30,6 +30,7 @@
     },
     {
       "name": "outputVariable",
+      "variableBinding": "NAME",
       "type": "string",
       "required": false,
       "description": "The variable name to save the execution results."
@@ -43,6 +44,32 @@
   ],
   "constraints": {
     "rejectUnknownParams": false
+  },
+  "display": {
+    "summary": {
+      "template": "Call Java {className}.{methodName} from {sourceFile}{output}",
+      "tokens": {
+        "className": {
+          "param": "className",
+          "kind": "value"
+        },
+        "methodName": {
+          "param": "methodName",
+          "kind": "value"
+        },
+        "sourceFile": {
+          "param": "sourceFile",
+          "kind": "value"
+        },
+        "output": {
+          "firstOf": [
+            "outputVariable"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

@@ -37,6 +37,21 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Append {content} to {filePath}",
+      "tokens": {
+        "content": {
+          "param": "content",
+          "kind": "value"
+        },
+        "filePath": {
+          "param": "filePath",
+          "kind": "value"
+        }
+      }
+    }
   }
 }
 ---

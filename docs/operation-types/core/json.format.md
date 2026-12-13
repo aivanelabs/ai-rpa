@@ -18,6 +18,7 @@
     },
     {
       "name": "outputVariable",
+      "variableBinding": "NAME",
       "type": "string",
       "required": false,
       "description": "The variable name that holds the formatted result."
@@ -33,7 +34,25 @@
       "defaultValue": 2,
       "description": "The number of spaces to indent."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Format JSON {json}{output}",
+      "tokens": {
+        "json": {
+          "param": "json",
+          "kind": "value"
+        },
+        "output": {
+          "firstOf": [
+            "outputVariable"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
+  }
 }
 ---
 

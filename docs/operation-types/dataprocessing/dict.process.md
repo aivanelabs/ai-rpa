@@ -45,12 +45,14 @@
     },
     {
       "name": "output",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "The name of the output variable that holds the processing results."
     },
     {
       "name": "dict",
+      "variableBinding": "NAME",
       "type": [
         "object",
         "string"
@@ -128,6 +130,34 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Run dict {operation}{dict}{key}{output}",
+      "tokens": {
+        "operation": {
+          "param": "operation",
+          "kind": "value"
+        },
+        "dict": {
+          "param": "dict",
+          "kind": "value",
+          "prefix": " on "
+        },
+        "key": {
+          "param": "key",
+          "kind": "value",
+          "prefix": ", key "
+        },
+        "output": {
+          "firstOf": [
+            "output"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

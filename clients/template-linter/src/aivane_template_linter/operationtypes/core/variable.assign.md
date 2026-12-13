@@ -12,6 +12,7 @@
   "parameters": [
     {
       "name": "variableName",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "variable name to write"
@@ -23,7 +24,22 @@
       "allowEmpty": true,
       "description": "The value assigned to the variable can be written directly as a fixed value, or you can use ${...} expressions."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Set {variableName} = {value}",
+      "tokens": {
+        "variableName": {
+          "param": "variableName",
+          "kind": "value"
+        },
+        "value": {
+          "param": "value",
+          "kind": "value"
+        }
+      }
+    }
+  }
 }
 ---
 

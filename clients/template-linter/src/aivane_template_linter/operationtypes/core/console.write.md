@@ -21,7 +21,7 @@
     {
       "name": "level",
       "type": "enum",
-      "required": false,
+      "required": true,
       "defaultValue": "INFO",
       "enumValues": [
         "DEBUG",
@@ -38,7 +38,24 @@
       "defaultValue": true,
       "description": "Whether to wrap the line, the default is true"
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Print {message}{level}",
+      "tokens": {
+        "message": {
+          "param": "message",
+          "kind": "value"
+        },
+        "level": {
+          "param": "level",
+          "kind": "value",
+          "prefix": ", level ",
+          "whenNonDefault": true
+        }
+      }
+    }
+  }
 }
 ---
 

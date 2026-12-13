@@ -45,6 +45,7 @@
     },
     {
       "name": "output",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "The name of the output variable that holds the processing results."
@@ -72,6 +73,7 @@
     {
       "name": "unit",
       "type": "string",
+      "default": "days",
       "description": "The time unit used by add, subtract, diff, and between.",
       "enumValues": [
         "years",
@@ -126,6 +128,29 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Run datetime {operation}{input}{output}",
+      "tokens": {
+        "operation": {
+          "param": "operation",
+          "kind": "value"
+        },
+        "input": {
+          "param": "input",
+          "kind": "value",
+          "prefix": " on "
+        },
+        "output": {
+          "firstOf": [
+            "output"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

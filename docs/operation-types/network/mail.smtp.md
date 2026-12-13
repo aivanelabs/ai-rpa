@@ -111,10 +111,33 @@
     },
     {
       "name": "outputVariable",
+      "variableBinding": "NAME",
       "type": "string",
       "description": "The variable name that holds the sent result."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Send email to {to} with subject {subject}{output}",
+      "tokens": {
+        "to": {
+          "param": "to",
+          "kind": "value"
+        },
+        "subject": {
+          "param": "subject",
+          "kind": "value"
+        },
+        "output": {
+          "firstOf": [
+            "outputVariable"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
+  }
 }
 ---
 # mail.smtp

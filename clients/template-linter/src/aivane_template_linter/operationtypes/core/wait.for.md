@@ -38,7 +38,32 @@
       "defaultValue": 500,
       "description": "Polling interval, in milliseconds."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Wait until {condition}{timeout}{pollInterval}",
+      "tokens": {
+        "condition": {
+          "param": "condition",
+          "kind": "value"
+        },
+        "timeout": {
+          "param": "timeout",
+          "kind": "number",
+          "prefix": ", timeout ",
+          "suffix": " ms",
+          "whenNonDefault": true
+        },
+        "pollInterval": {
+          "param": "pollInterval",
+          "kind": "number",
+          "prefix": ", poll ",
+          "suffix": " ms",
+          "whenNonDefault": true
+        }
+      }
+    }
+  }
 }
 ---
 

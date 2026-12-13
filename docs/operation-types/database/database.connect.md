@@ -97,6 +97,26 @@
       "host"
     ],
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Connect database {target}{connectionName}",
+      "tokens": {
+        "target": {
+          "firstOf": [
+            "connectionString",
+            "databaseName",
+            "host"
+          ],
+          "kind": "value"
+        },
+        "connectionName": {
+          "param": "connectionName",
+          "kind": "value",
+          "prefix": ", connection "
+        }
+      }
+    }
   }
 }
 ---

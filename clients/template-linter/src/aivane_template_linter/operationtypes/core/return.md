@@ -16,7 +16,18 @@
       "required": false,
       "description": "Return value."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Return {value}",
+      "tokens": {
+        "value": {
+          "param": "value",
+          "kind": "value"
+        }
+      }
+    }
+  }
 }
 ---
 

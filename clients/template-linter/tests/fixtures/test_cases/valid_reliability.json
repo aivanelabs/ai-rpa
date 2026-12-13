@@ -1,0 +1,57 @@
+{
+  "templateId": "valid-reliability",
+  "templateName": "Valid Reliability",
+  "operations": [
+    {
+      "operationType": "console.write",
+      "parameters": {
+        "message": "ok",
+        "level": "INFO"
+      },
+      "guards": {
+        "postconditions": [
+          {
+            "name": "done",
+            "type": "element.exists",
+            "platform": "browser",
+            "selector": "text=Done",
+            "exists": true,
+            "timeoutMs": 1000
+          },
+          {
+            "name": "account filled",
+            "type": "element.valueEquals",
+            "platform": "browser",
+            "selector": "input[name=username]",
+            "expected": "${username}",
+            "timeoutMs": 1000
+          },
+          {
+            "name": "heading text",
+            "type": "element.textEquals",
+            "platform": "browser",
+            "selector": "h1",
+            "expected": "Done",
+            "timeoutMs": 1000
+          }
+        ]
+      },
+      "errorHandling": {
+        "mode": "retry",
+        "retryCount": 1,
+        "retryIntervalMs": 0,
+        "onRetryExhausted": "ignore",
+        "logError": true,
+        "captureDiagnostics": "onFailure"
+      }
+    }
+  ],
+  "parameters": [
+    {
+      "name": "username",
+      "type": "STRING",
+      "direction": "INPUT",
+      "defaultValue": "test"
+    }
+  ]
+}

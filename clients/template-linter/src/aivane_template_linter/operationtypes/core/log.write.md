@@ -35,7 +35,23 @@
       ],
       "description": "Minimum log level filtering."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Write log to {filePath}{filter}",
+      "tokens": {
+        "filePath": {
+          "param": "filePath",
+          "kind": "value"
+        },
+        "filter": {
+          "param": "filter",
+          "kind": "value",
+          "prefix": ", filter "
+        }
+      }
+    }
+  }
 }
 ---
 

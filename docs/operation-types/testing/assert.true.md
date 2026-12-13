@@ -24,6 +24,22 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Assert {condition} is true{message}",
+      "tokens": {
+        "condition": {
+          "param": "condition",
+          "kind": "value"
+        },
+        "message": {
+          "param": "message",
+          "kind": "value",
+          "prefix": ", message "
+        }
+      }
+    }
   }
 }
 ---

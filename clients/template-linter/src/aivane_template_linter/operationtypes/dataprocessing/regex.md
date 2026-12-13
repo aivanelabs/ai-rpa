@@ -42,6 +42,7 @@
     },
     {
       "name": "output",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "The name of the output variable that holds the processing results."
@@ -85,6 +86,33 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Run regex {operation} with {pattern}{input}{output}",
+      "tokens": {
+        "operation": {
+          "param": "operation",
+          "kind": "value"
+        },
+        "pattern": {
+          "param": "pattern",
+          "kind": "value"
+        },
+        "input": {
+          "param": "input",
+          "kind": "value",
+          "prefix": " on "
+        },
+        "output": {
+          "firstOf": [
+            "output"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

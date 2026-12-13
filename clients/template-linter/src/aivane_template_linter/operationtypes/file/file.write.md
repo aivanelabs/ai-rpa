@@ -31,6 +31,21 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Write {content} to {filePath}",
+      "tokens": {
+        "content": {
+          "param": "content",
+          "kind": "value"
+        },
+        "filePath": {
+          "param": "filePath",
+          "kind": "value"
+        }
+      }
+    }
   }
 }
 ---

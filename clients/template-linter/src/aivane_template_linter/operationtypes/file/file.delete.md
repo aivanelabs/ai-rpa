@@ -25,6 +25,24 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Delete file {filePath}{ignore}",
+      "tokens": {
+        "filePath": {
+          "param": "filePath",
+          "kind": "value"
+        },
+        "ignore": {
+          "when": {
+            "param": "ignoreIfNotExists",
+            "equals": true
+          },
+          "text": ", ignore missing"
+        }
+      }
+    }
   }
 }
 ---

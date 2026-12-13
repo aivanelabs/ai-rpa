@@ -6,7 +6,9 @@
   "displayName": "File Read",
   "description": "Read file content and store it in a variable.",
   "category": "file",
-  "platforms": ["core"],
+  "platforms": [
+    "core"
+  ],
   "parameters": [
     {
       "name": "filePath",
@@ -16,6 +18,7 @@
     },
     {
       "name": "variableName",
+      "variableBinding": "NAME",
       "type": "string",
       "default": "__file_content__",
       "description": "Variable name used to store file content."
@@ -29,6 +32,21 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Read file {filePath} -> {variableName}",
+      "tokens": {
+        "filePath": {
+          "param": "filePath",
+          "kind": "value"
+        },
+        "variableName": {
+          "param": "variableName",
+          "kind": "value"
+        }
+      }
+    }
   }
 }
 ---

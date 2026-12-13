@@ -283,10 +283,10 @@ class LintResult:
         self.infos.extend(other.infos)
 
 
-class VariableScope:
-    """Variable scope for tracking defined variables."""
+class VariableDefinitions:
+    """Tracked variable definitions for lint-time reference checks."""
 
-    def __init__(self, parent: Optional['VariableScope'] = None):
+    def __init__(self, parent: Optional['VariableDefinitions'] = None):
         self.parent = parent
         self.variables: Dict[str, int] = {}  # variable_name -> definition_index
 
@@ -307,8 +307,8 @@ class VariableScope:
             return self.parent.get_definition_index(name)
         return None
 
-    def clone(self) -> 'VariableScope':
-        new_scope = VariableScope(self.parent)
+    def clone(self) -> 'VariableDefinitions':
+        new_scope = VariableDefinitions(self.parent)
         new_scope.variables = self.variables.copy()
         return new_scope
 
@@ -513,6 +513,142 @@ class OperationSpecRegistry:
     def get_all_types(self) -> Set[str]:
         """Get all known operation types."""
         return set(self.specs.keys()) | set(self.aliases.keys())
+
+
+class GuardConditionSpecRegistry:
+    """Guard condition schema registry."""
+
+    def __init__(self, docs_dir: Optional[str] = None):
+        self.specs: Dict[str, Dict[str, Any]] = {}
+        self.docs_dir = Path(docs_dir) if docs_dir else (
+            Path(__file__).resolve().parent / "guardconditions"
+        )
+        self._load_specs(self.docs_dir)
+
+    def _load_specs(self, docs_dir: Path) -> None:
+        if not docs_dir.exists():
+            print(f"Warning: Guard condition docs directory not found: {docs_dir}", file=sys.stderr)
+            return
+        for md_file in docs_dir.rglob("*.md"):
+            front_matter = self._extract_front_matter(md_file)
+            if not front_matter:
+                continue
+            condition_type = front_matter.get("conditionType")
+            if not isinstance(condition_type, str) or not condition_type.strip():
+                continue
+            spec = self._normalize_spec(front_matter)
+            if spec:
+                self.specs[condition_type] = spec
+
+    def _extract_front_matter(self, md_file: Path) -> Optional[Dict[str, Any]]:
+        try:
+            text = md_file.read_text(encoding="utf-8")
+        except OSError as exc:
+            print(f"Warning: Failed to read guard condition file {md_file}: {exc}", file=sys.stderr)
+            return None
+        if not text.startswith("---"):
+            return None
+        match = re.match(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", text, re.DOTALL)
+        if not match:
+            return None
+        front_matter_text = match.group(1)
+        try:
+            data = yaml.safe_load(front_matter_text) or {}
+        except yaml.YAMLError:
+            sanitized = re.sub(r",(\s*[}\]])", r"\1", front_matter_text)
+            try:
+                data = yaml.safe_load(sanitized) or {}
+            except yaml.YAMLError as exc:
+                print(f"Warning: Failed to parse guard condition front matter in {md_file}: {exc}", file=sys.stderr)
+                return None
+        return data if isinstance(data, dict) else None
+
+    def _normalize_spec(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        parameters = []
+        for item in data.get("parameters", []) or []:
+            if not isinstance(item, dict):
+                continue
+            name = item.get("name")
+            if not isinstance(name, str) or not name.strip():
+                continue
+            normalized = dict(item)
+            normalized["type"] = self._merge_param_types(item.get("type", "string"), item.get("allowedTypes"))
+            parameters.append(normalized)
+        platforms = data.get("platforms", []) or []
+        if isinstance(platforms, str):
+            platforms = [platforms]
+        probes = data.get("probes", {}) or {}
+        if not isinstance(probes, dict):
+            probes = {}
+        assertion = data.get("assertion", {}) or {}
+        if not isinstance(assertion, dict):
+            assertion = {}
+        return {
+            "conditionType": data.get("conditionType", ""),
+            "displayName": data.get("displayName", ""),
+            "description": data.get("description", ""),
+            "platforms": [str(platform).lower() for platform in platforms],
+            "parameters": parameters,
+            "probes": probes,
+            "assertion": assertion,
+        }
+
+    def _merge_param_types(self, raw_type: Any, allowed_types: Any) -> Any:
+        types: List[str] = []
+
+        def add_type(value: Any) -> None:
+            if value is None:
+                return
+            if isinstance(value, list):
+                for item in value:
+                    add_type(item)
+                return
+            normalized = str(value).lower()
+            if normalized not in types:
+                types.append(normalized)
+
+        add_type(raw_type)
+        add_type(allowed_types)
+        if not types:
+            return "any"
+        if len(types) == 1:
+            return types[0]
+        return types
+
+    def get_spec(self, condition_type: str) -> Optional[Dict[str, Any]]:
+        return self.specs.get(condition_type)
+
+    def get_all_types(self) -> Set[str]:
+        return set(self.specs.keys())
+
+    def allowed_keys(self) -> Set[str]:
+        keys = {"type"}
+        for spec in self.specs.values():
+            for parameter in spec.get("parameters", []):
+                name = parameter.get("name")
+                if isinstance(name, str) and name:
+                    keys.add(name)
+        return keys
+
+    def required_locator_keys(self, condition_type: str) -> Set[str]:
+        spec = self.get_spec(condition_type) or {}
+        keys: Set[str] = set()
+        probes = spec.get("probes", {}) or {}
+        if not isinstance(probes, dict):
+            return keys
+        for probe in probes.values():
+            if not isinstance(probe, dict):
+                continue
+            params = probe.get("parameters", {}) or {}
+            if not isinstance(params, dict):
+                continue
+            for value in params.values():
+                if isinstance(value, str):
+                    if "${selector}" in value:
+                        keys.add("selector")
+                    if "${xpath}" in value:
+                        keys.add("xpath")
+        return keys
 
 
 class TemplateSourcePreprocessor:
@@ -859,6 +995,7 @@ class TemplateLinter:
     ERR_INVALID_GUARDS = "T015"
     ERR_INVALID_GUARD_CONDITION = "T016"
     ERR_INVALID_GUARD_ACTION = "T017"
+    ERR_INVALID_ERROR_HANDLING = "T018"
     ERR_INVALID_APP_JSON = "A001"
     ERR_MISSING_APP_FIELD = "A002"
     ERR_APP_HAS_NO_TEMPLATES = "A003"
@@ -872,6 +1009,7 @@ class TemplateLinter:
     WARN_EMPTY_OPERATIONS = "T101"
     WARN_UNUSED_VARIABLE = "T103"
     WARN_DEPRECATED_PARAM = "T104"
+    WARN_DEPRECATED_VARIABLE_SCOPE = "T106"
     WARN_APP_MAIN_TEMPLATE_ALIAS = "A101"
     WARN_TEMPLATE_EXECUTE_UNDECLARED_PARAM = "A102"
 
@@ -879,6 +1017,7 @@ class TemplateLinter:
 
     def __init__(self, docs_dir: Optional[str] = None, platform: str = "all"):
         self.registry = OperationSpecRegistry(docs_dir)
+        self.guard_registry = GuardConditionSpecRegistry()
         self.platform = platform.lower()
         self._current_source_file = ""
         self._current_source_text = ""
@@ -1017,6 +1156,8 @@ class TemplateLinter:
         """Lint all template files under a directory."""
         result = LintResult()
         path = Path(directory)
+        if (path / "app.json").is_file():
+            return self._lint_application_directory(path)
 
         pattern = "**/*.json" if recursive else "*.json"
         for json_file in path.glob(pattern):
@@ -1107,6 +1248,25 @@ class TemplateLinter:
             ))
             return result
 
+        application_global_variables = self._application_variable_names(app_data)
+        for template in templates:
+            previous_source_file = self._current_source_file
+            previous_source_text = self._current_source_text
+            previous_source_map = self._current_source_map
+            self._current_source_file = str(template["path"])
+            self._current_source_text = template.get("sourceText", "")
+            self._current_source_map = template.get("sourceMap", {})
+            try:
+                result.merge(self._lint_template(
+                    template["data"],
+                    str(template["path"]),
+                    application_global_variables,
+                ))
+            finally:
+                self._current_source_file = previous_source_file
+                self._current_source_text = previous_source_text
+                self._current_source_map = previous_source_map
+
         result.merge(self._lint_duplicate_template_keys(templates, app_scope))
 
         main_template_id = str(app_data.get("mainTemplateId", "__main__")).strip() or "__main__"
@@ -1157,6 +1317,18 @@ class TemplateLinter:
             result.merge(self._lint_template_execute_relationships(template, templates))
 
         return result
+
+    def _application_variable_names(self, app_data: Dict[str, Any]) -> Set[str]:
+        variables = app_data.get("variables", [])
+        names: Set[str] = set()
+        if not isinstance(variables, list):
+            return names
+        for variable in variables:
+            if isinstance(variable, dict):
+                name = str(variable.get("name", "")).strip()
+                if name:
+                    names.add(name)
+        return names
 
     def _collect_application_templates(self, app_dir: Path) -> List[Dict[str, Any]]:
         templates: List[Dict[str, Any]] = []
@@ -1448,7 +1620,12 @@ class TemplateLinter:
         except ValueError:
             return str(path)
 
-    def _lint_template(self, template: Dict[str, Any], source: str = "") -> LintResult:
+    def _lint_template(
+        self,
+        template: Dict[str, Any],
+        source: str = "",
+        application_global_variables: Optional[Set[str]] = None,
+    ) -> LintResult:
         """Lint one template object."""
         result = LintResult()
         template_id = template.get("templateId", "<unknown>")
@@ -1470,8 +1647,22 @@ class TemplateLinter:
                 template_id=template_id
             ))
 
+        for i, variable in enumerate(template.get("variables", [])):
+            if isinstance(variable, dict) and "scope" in variable:
+                result.add_warning(LintError(
+                    level=ErrorLevel.WARNING,
+                    code=self.WARN_DEPRECATED_VARIABLE_SCOPE,
+                    message=(
+                        "variables[].scope is deprecated and ignored. Define application globals "
+                        "in app.json variables; template variables are workflow-level."
+                    ),
+                    template_id=template_id,
+                    parameter_name="scope",
+                    **self._source_fields(json_path=("variables", i, "scope")),
+                ))
+
         # Initialize variable scope.
-        scope = self._init_variable_scope(template)
+        scope = self._init_variable_scope(template, application_global_variables or set())
         operations = template.get("operations", [])
 
         if not operations:
@@ -1494,9 +1685,9 @@ class TemplateLinter:
 
         return result
 
-    def _init_variable_scope(self, template: Dict[str, Any]) -> VariableScope:
+    def _init_variable_scope(self, template: Dict[str, Any], application_global_variables: Set[str]) -> VariableDefinitions:
         """Initialize variable scope from template parameters and variables."""
-        scope = VariableScope()
+        scope = VariableDefinitions()
         built_in_variables = {
             "timestamp",
             "__trigger_id",
@@ -1512,6 +1703,9 @@ class TemplateLinter:
         }
 
         for name in built_in_variables:
+            scope.define(name, -1)
+
+        for name in application_global_variables:
             scope.define(name, -1)
 
         # Input parameters are defined before operations run.
@@ -1535,7 +1729,7 @@ class TemplateLinter:
         operation: Dict[str, Any],
         index: int,
         template_id: str,
-        scope: VariableScope,
+        scope: VariableDefinitions,
         loop_stack: List[str],
         operation_path: Optional[JsonPath] = None
     ) -> LintResult:
@@ -1867,8 +2061,120 @@ class TemplateLinter:
             operation_path
         )
         result.merge(guards_result)
+        result.merge(self._lint_error_handling(
+            operation.get("errorHandling"),
+            template_id,
+            index,
+            op_type,
+            operation_path
+        ))
 
         self._track_defined_variables(resolved_type, op_type, params, scope, index)
+
+        return result
+
+    def _lint_error_handling(
+        self,
+        error_handling: Any,
+        template_id: str,
+        index: int,
+        op_type: str,
+        operation_path: Optional[JsonPath] = None
+    ) -> LintResult:
+        result = LintResult()
+        if error_handling is None:
+            return result
+        if not isinstance(error_handling, dict):
+            result.add_error(LintError(
+                level=ErrorLevel.ERROR,
+                code=self.ERR_INVALID_ERROR_HANDLING,
+                message="errorHandling must be an object",
+                template_id=template_id,
+                operation_index=index,
+                operation_type=op_type
+            ))
+            return result
+
+        allowed_keys = {
+            "mode",
+            "retryCount",
+            "retryIntervalMs",
+            "onRetryExhausted",
+            "logError",
+            "captureDiagnostics",
+        }
+        modes = {"propagate", "ignore", "retry"}
+        for key in error_handling.keys():
+            if key not in allowed_keys:
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_ERROR_HANDLING,
+                    message=f"errorHandling contains unknown field: {key}",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name=key
+                ))
+
+        for key, allowed_modes in (("mode", modes), ("onRetryExhausted", {"propagate", "ignore"})):
+            value = error_handling.get(key)
+            if value is None:
+                continue
+            if not isinstance(value, str) or value not in allowed_modes:
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_ERROR_HANDLING,
+                    message=f"errorHandling.{key} must be one of: {', '.join(sorted(allowed_modes))}",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name=key
+                ))
+
+        for key in ("retryCount", "retryIntervalMs"):
+            value = error_handling.get(key)
+            if value is None:
+                continue
+            valid = isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+            if isinstance(value, str):
+                try:
+                    valid = int(value.strip()) >= 0
+                except ValueError:
+                    valid = False
+            if not valid:
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_ERROR_HANDLING,
+                    message=f"errorHandling.{key} must be a non-negative number",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name=key
+                ))
+
+        log_error = error_handling.get("logError")
+        if log_error is not None and not isinstance(log_error, bool):
+            result.add_error(LintError(
+                level=ErrorLevel.ERROR,
+                code=self.ERR_INVALID_ERROR_HANDLING,
+                message="errorHandling.logError must be a boolean",
+                template_id=template_id,
+                operation_index=index,
+                operation_type=op_type,
+                parameter_name="logError"
+            ))
+
+        capture_diagnostics = error_handling.get("captureDiagnostics")
+        if capture_diagnostics is not None and capture_diagnostics not in {"onFailure", "never"}:
+            result.add_error(LintError(
+                level=ErrorLevel.ERROR,
+                code=self.ERR_INVALID_ERROR_HANDLING,
+                message="errorHandling.captureDiagnostics must be one of: never, onFailure",
+                template_id=template_id,
+                operation_index=index,
+                operation_type=op_type,
+                parameter_name="captureDiagnostics"
+            ))
 
         return result
 
@@ -1878,7 +2184,7 @@ class TemplateLinter:
         template_id: str,
         index: int,
         op_type: str,
-        scope: VariableScope,
+        scope: VariableDefinitions,
         operation_path: Optional[JsonPath] = None
     ) -> LintResult:
         result = LintResult()
@@ -2006,7 +2312,7 @@ class TemplateLinter:
         template_id: str,
         index: int,
         op_type: str,
-        scope: VariableScope,
+        scope: VariableDefinitions,
         condition_path: Optional[JsonPath] = None
     ) -> LintResult:
         result = LintResult()
@@ -2022,7 +2328,7 @@ class TemplateLinter:
             ))
             return result
 
-        allowed_keys = {"name", "xpath", "exists"}
+        allowed_keys = self.guard_registry.allowed_keys()
         for key in condition.keys():
             if key not in allowed_keys:
                 result.add_error(LintError(
@@ -2034,20 +2340,78 @@ class TemplateLinter:
                     operation_type=op_type
                 ))
 
+        condition_type = condition.get("type")
+        guard_type = "element.exists"
+        guard_spec = self.guard_registry.get_spec(guard_type)
+        if condition_type is not None:
+            if not isinstance(condition_type, str):
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_GUARD_CONDITION,
+                    message=f"guards.{phase_key}[{cond_index}].type must be a string",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name="type"
+                ))
+            else:
+                guard_type = condition_type
+                guard_spec = self.guard_registry.get_spec(guard_type)
+                if not guard_spec:
+                    allowed_types = ", ".join(sorted(self.guard_registry.get_all_types()))
+                    result.add_error(LintError(
+                        level=ErrorLevel.ERROR,
+                        code=self.ERR_INVALID_GUARD_CONDITION,
+                        message=f"guards.{phase_key}[{cond_index}].type must be one of: {allowed_types}",
+                        template_id=template_id,
+                        operation_index=index,
+                        operation_type=op_type,
+                        parameter_name="type"
+                    ))
+        if not guard_spec:
+            return result
+
+        platform = condition.get("platform")
+        if platform is not None:
+            platforms = set(guard_spec.get("platforms", []))
+            if not isinstance(platform, str) or (platform != "auto" and platform.lower() not in platforms):
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_GUARD_CONDITION,
+                    message=f"guards.{phase_key}[{cond_index}].platform must be one of: auto, {', '.join(sorted(platforms))}",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name="platform"
+                ))
+
+        selector = condition.get("selector")
         xpath = condition.get("xpath")
-        if not isinstance(xpath, str) or not xpath.strip():
+        has_selector = isinstance(selector, str) and bool(selector.strip())
+        has_xpath = isinstance(xpath, str) and bool(xpath.strip())
+        locator_keys = self.guard_registry.required_locator_keys(guard_type)
+        has_required_locator = ("selector" in locator_keys and has_selector) or ("xpath" in locator_keys and has_xpath)
+        if locator_keys and not has_required_locator:
             result.add_error(LintError(
                 level=ErrorLevel.ERROR,
                 code=self.ERR_INVALID_GUARD_CONDITION,
-                message=f"guards.{phase_key}[{cond_index}] is missing a valid xpath",
+                message=f"guards.{phase_key}[{cond_index}] is missing a valid selector or xpath",
                 template_id=template_id,
                 operation_index=index,
                 operation_type=op_type,
-                parameter_name="xpath"
+                parameter_name=""
             ))
         else:
+            refs_value: Dict[str, str] = {}
+            if has_selector:
+                refs_value["selector"] = selector
+            if has_xpath:
+                refs_value["xpath"] = xpath
+            expected_for_refs = condition.get("expected")
+            if isinstance(expected_for_refs, str):
+                refs_value["expected"] = expected_for_refs
             for ref, ref_path, ref_token in self._extract_variable_references_with_paths(
-                {"xpath": xpath},
+                refs_value,
                 condition_path,
             ):
                 if not scope.is_defined(ref):
@@ -2058,31 +2422,50 @@ class TemplateLinter:
                         template_id=template_id,
                         operation_index=index,
                         operation_type=op_type,
-                        parameter_name="xpath",
+                        parameter_name=self._parameter_name_from_path(ref_path),
                         **self._source_fields(condition_path[:-3], ref_path, ref_token)
                     ))
 
-        exists = condition.get("exists")
-        if exists is None:
-            result.add_error(LintError(
-                level=ErrorLevel.ERROR,
-                code=self.ERR_INVALID_GUARD_CONDITION,
-                message=f"guards.{phase_key}[{cond_index}] is missing exists",
-                template_id=template_id,
-                operation_index=index,
-                operation_type=op_type,
-                parameter_name="exists"
-            ))
-        elif not isinstance(exists, bool):
-            if not (isinstance(exists, str) and self._is_runtime_expression(exists)):
+        for parameter in guard_spec.get("parameters", []):
+            if not isinstance(parameter, dict):
+                continue
+            name_key = parameter.get("name")
+            if not isinstance(name_key, str) or not name_key:
+                continue
+            value = condition.get(name_key)
+            if parameter.get("required") and (name_key not in condition or value is None):
                 result.add_error(LintError(
                     level=ErrorLevel.ERROR,
                     code=self.ERR_INVALID_GUARD_CONDITION,
-                    message=f"guards.{phase_key}[{cond_index}].exists must be a boolean or runtime expression",
+                    message=f"guards.{phase_key}[{cond_index}] is missing {name_key}",
                     template_id=template_id,
                     operation_index=index,
                     operation_type=op_type,
-                    parameter_name="exists"
+                    parameter_name=name_key
+                ))
+                continue
+            if value is None:
+                continue
+            if not self._check_param_type(value, parameter.get("type", "any")):
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_GUARD_CONDITION,
+                    message=f"guards.{phase_key}[{cond_index}].{name_key} has invalid type",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name=name_key
+                ))
+            enum_values = parameter.get("enumValues") or []
+            if enum_values and isinstance(value, str) and value not in enum_values and not self._is_runtime_expression(value):
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_GUARD_CONDITION,
+                    message=f"guards.{phase_key}[{cond_index}].{name_key} must be one of: {', '.join(map(str, enum_values))}",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name=name_key
                 ))
 
         name = condition.get("name")
@@ -2097,6 +2480,25 @@ class TemplateLinter:
                 parameter_name="name"
             ))
 
+        timeout_ms = condition.get("timeoutMs")
+        if timeout_ms is not None:
+            valid_timeout = isinstance(timeout_ms, (int, float)) and not isinstance(timeout_ms, bool) and timeout_ms >= 0
+            if isinstance(timeout_ms, str):
+                try:
+                    valid_timeout = int(timeout_ms.strip()) >= 0
+                except ValueError:
+                    valid_timeout = False
+            if not valid_timeout:
+                result.add_error(LintError(
+                    level=ErrorLevel.ERROR,
+                    code=self.ERR_INVALID_GUARD_CONDITION,
+                    message=f"guards.{phase_key}[{cond_index}].timeoutMs must be a non-negative number",
+                    template_id=template_id,
+                    operation_index=index,
+                    operation_type=op_type,
+                    parameter_name="timeoutMs"
+                ))
+
         return result
 
     def _track_defined_variables(
@@ -2104,7 +2506,7 @@ class TemplateLinter:
         resolved_type: str,
         op_type: str,
         params: Dict[str, Any],
-        scope: VariableScope,
+        scope: VariableDefinitions,
         index: int
     ) -> None:
         """Track variable definitions from common output parameter conventions."""
@@ -2113,6 +2515,7 @@ class TemplateLinter:
             "targetVariable",
             "output",
             "outputVariable",
+            "web_page",
             "matchedCountVariable",
             "backCountVariable",
         }
@@ -2147,7 +2550,7 @@ class TemplateLinter:
             ]:
                 self._define_variable_from_param(params.get(param_name), scope, index)
 
-    def _define_variable_from_param(self, value: Any, scope: VariableScope, index: int) -> None:
+    def _define_variable_from_param(self, value: Any, scope: VariableDefinitions, index: int) -> None:
         if not isinstance(value, str):
             return
         name = value.strip()
@@ -2174,7 +2577,7 @@ class TemplateLinter:
         parent_index: int,
         parent_type: str,
         nested_param: str,
-        scope: VariableScope,
+        scope: VariableDefinitions,
         loop_stack: List[str],
         parent_path: Optional[JsonPath] = None,
         parent_params: Optional[Dict[str, Any]] = None
@@ -2205,7 +2608,7 @@ class TemplateLinter:
             return result
 
         # Create a nested scope.
-        nested_scope = VariableScope(scope)
+        nested_scope = VariableDefinitions(scope)
         if parent_type == "for" and nested_param == "operations" and parent_params:
             self._define_variable_from_param(parent_params.get("variable"), nested_scope, parent_index)
             self._define_variable_from_param(parent_params.get("indexVariable"), nested_scope, parent_index)
@@ -2335,10 +2738,10 @@ class TemplateLinter:
             if match.start() > 0 and expr[match.start() - 1] == ".":
                 continue
 
+            # A dotted chain that ends in a call (string.replace_all(...), math.abs(...))
+            # starts with a function namespace, not a variable.
             next_pos = match.end()
-            if re.match(r"\.[A-Za-z_][A-Za-z0-9_]*\(", expr[next_pos:]):
-                continue
-            if next_pos < len(expr) and expr[next_pos] == "(":
+            if re.match(r"(\s*\.\s*[A-Za-z_][A-Za-z0-9_]*)*\s*\(", expr[next_pos:]):
                 continue
 
             refs.add(token)
@@ -2352,7 +2755,7 @@ class TemplateLinter:
         index: int,
         op_type: str,
         param_name: str,
-        scope: VariableScope
+        scope: VariableDefinitions
     ) -> LintResult:
         """Lint expression syntax."""
         result = LintResult()
@@ -2476,6 +2879,7 @@ Error codes:
   T101  Template has no operations
   T103  Unused variable
   T104  Deprecated parameter
+  T106  Deprecated variables[].scope field
         """
     )
 

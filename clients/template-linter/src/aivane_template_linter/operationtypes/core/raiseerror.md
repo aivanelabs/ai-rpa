@@ -36,7 +36,24 @@
       "defaultValue": true,
       "description": "Whether to continue propagating this error to the upper layer."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Raise error {message}{errorCode}",
+      "tokens": {
+        "message": {
+          "param": "message",
+          "kind": "value"
+        },
+        "errorCode": {
+          "param": "errorCode",
+          "kind": "value",
+          "prefix": ", code ",
+          "whenNonDefault": true
+        }
+      }
+    }
+  }
 }
 ---
 

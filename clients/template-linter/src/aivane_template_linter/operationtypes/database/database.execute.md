@@ -23,6 +23,7 @@
     },
     {
       "name": "outputVariable",
+      "variableBinding": "NAME",
       "type": "string",
       "description": "Variable name to save query results or update the number of rows."
     },
@@ -47,6 +48,29 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Execute SQL {sql}{connection}{output}",
+      "tokens": {
+        "sql": {
+          "param": "sql",
+          "kind": "value"
+        },
+        "connection": {
+          "param": "connectionName",
+          "kind": "value",
+          "prefix": " on "
+        },
+        "output": {
+          "firstOf": [
+            "outputVariable"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

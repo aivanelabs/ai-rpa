@@ -50,6 +50,27 @@
     "nestedOperations": [
       "operations"
     ]
+  },
+  "display": {
+    "summary": {
+      "template": "While {condition}, run {operations} steps{maxIterations}",
+      "tokens": {
+        "condition": {
+          "param": "condition",
+          "kind": "value"
+        },
+        "operations": {
+          "kind": "number",
+          "countOps": "operations"
+        },
+        "maxIterations": {
+          "param": "maxIterations",
+          "kind": "number",
+          "prefix": ", max ",
+          "whenNonDefault": true
+        }
+      }
+    }
   }
 }
 ---

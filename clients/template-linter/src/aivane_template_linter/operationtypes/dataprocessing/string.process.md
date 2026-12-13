@@ -62,6 +62,7 @@
     },
     {
       "name": "output",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "The name of the output variable that holds the processing results."
@@ -75,7 +76,7 @@
     {
       "name": "oldValue",
       "type": "string",
-      "description": "The old value to use when finding, replacing, or deleting."
+      "description": "The text to find, replace, or remove. For replace, replaceAll, and replaceFirst, supply the exact text to match. Characters such as ^ are matched literally."
     },
     {
       "name": "newValue",
@@ -159,6 +160,29 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Run string {operation}{input}{output}",
+      "tokens": {
+        "operation": {
+          "param": "operation",
+          "kind": "value"
+        },
+        "input": {
+          "param": "input",
+          "kind": "value",
+          "prefix": " on "
+        },
+        "output": {
+          "firstOf": [
+            "output"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

@@ -35,6 +35,7 @@
     },
     {
       "name": "output",
+      "variableBinding": "NAME",
       "type": "string",
       "required": true,
       "description": "The name of the output variable that holds the processing results."
@@ -52,6 +53,28 @@
   ],
   "constraints": {
     "rejectUnknownParams": true
+  },
+  "display": {
+    "summary": {
+      "template": "Convert {input} to {targetType}{output}",
+      "tokens": {
+        "input": {
+          "param": "input",
+          "kind": "value"
+        },
+        "targetType": {
+          "param": "targetType",
+          "kind": "value"
+        },
+        "output": {
+          "firstOf": [
+            "output"
+          ],
+          "kind": "value",
+          "prefix": " -> "
+        }
+      }
+    }
   }
 }
 ---

@@ -45,7 +45,25 @@
       "defaultValue": false,
       "description": "Whether to continue the current template when the subtemplate fails to execute."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Call template {templateId}{continueOnFailure}",
+      "tokens": {
+        "templateId": {
+          "param": "templateId",
+          "kind": "template"
+        },
+        "continueOnFailure": {
+          "when": {
+            "param": "continueOnFailure",
+            "equals": true
+          },
+          "text": ", continue on failure"
+        }
+      }
+    }
+  }
 }
 ---
 

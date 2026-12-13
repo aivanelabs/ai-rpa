@@ -42,6 +42,31 @@
       "ifBranch",
       "elseBranch"
     ]
+  },
+  "display": {
+    "summary": {
+      "template": "If {condition}, run {ifBranch} IF steps{elseBranch}",
+      "tokens": {
+        "condition": {
+          "param": "condition",
+          "kind": "value"
+        },
+        "ifBranch": {
+          "kind": "number",
+          "countOps": "ifBranch"
+        },
+        "elseBranch": {
+          "kind": "number",
+          "prefix": ", ELSE ",
+          "suffix": " steps",
+          "when": {
+            "param": "elseBranch",
+            "present": true
+          },
+          "countOps": "elseBranch"
+        }
+      }
+    }
   }
 }
 ---

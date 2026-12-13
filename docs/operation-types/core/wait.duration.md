@@ -20,7 +20,18 @@
       "required": true,
       "description": "Waiting time, in milliseconds."
     }
-  ]
+  ],
+  "display": {
+    "summary": {
+      "template": "Wait {milliseconds} ms",
+      "tokens": {
+        "milliseconds": {
+          "param": "milliseconds",
+          "kind": "number"
+        }
+      }
+    }
+  }
 }
 ---
 
