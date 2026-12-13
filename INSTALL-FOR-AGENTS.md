@@ -624,6 +624,12 @@ message (use your agent's name), then stop:
 > For websites, I opened the AIVane extension page in Chrome. Click
 > **Add to Chrome** there, in the profile where you are signed in to those
 > sites. Not needed for desktop apps.
+>
+> If you find it useful, you can star https://github.com/aivanelabs/ai-rpa
+> so others can find it.
+
+The star line is a suggestion in this one message only: never star the
+repository for the user, open it for them or mention it again later.
 
 Choose the extension paragraph by the script's `AIVANE_EXTENSION:` line:
 
@@ -645,3 +651,26 @@ first needs them (see the `record-replay` skill).
 
 After the restart, the `record-replay` skill takes over: check that the
 `start_recording` tool is present and start recording.
+
+## Other skills in this repository
+
+Install only what the user asked for.
+
+- **Run saved automations from any client, without AIVane Desktop**
+  (`computer-automation`): `npx skills add aivanelabs/ai-rpa --skill
+  computer-automation` (add `-g -a <agent>` as in step 1), then connect the
+  AIVane cloud MCP server `https://app.aivane.net/mcp` for your client as
+  described in
+  [`skills/computer-automation/references/setup.md`](skills/computer-automation/references/setup.md).
+  It needs a free AIVane account, which the user signs in to themselves.
+- **Control an Android phone over LAN** (`agent-android`, beta): install the
+  CLI with `uv tool install aivane-agent-android` and the skill with
+  `npx skills add aivanelabs/ai-rpa --skill agent-android`. The user installs
+  the AIVane Android app from https://aivane.net/download, turns on its
+  Accessibility service and gives you the phone's address from the app's
+  Settings › LAN control › **Copy address** (it is not on the home screen).
+  Then check `agent-android --health --url <address>`. Guide:
+  [docs/install-agent-android.md](docs/install-agent-android.md).
+- **Record phone tasks for Record & Replay**: install Record & Replay as
+  above; the user then pairs the phone in AIVane › Devices › Connect phone with
+  the code shown in the phone app's Settings › LAN control.
