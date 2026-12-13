@@ -83,6 +83,12 @@ What it does:
   Claude Code `%USERPROFILE%\.claude.json`, Cursor
   `%USERPROFILE%\.cursor\mcp.json`), keeps everything else and makes a
   one-time backup.
+- Checks whether the AIVane browser extension is already in Chrome or Edge.
+  If not, and the default browser is Chrome or Edge, it opens the extension's
+  store page there, in the user's own browser (not your built-in browser,
+  where the extension cannot work). It prints one line
+  `AIVANE_EXTENSION: installed`, `AIVANE_EXTENSION: opened chrome|edge` or
+  `AIVANE_EXTENSION: open-manually` for step 4.
 
 ```powershell
 # aivane-install.ps1: install or upgrade AIVane Desktop and connect it to one AI agent.
@@ -315,6 +321,39 @@ if (-not (Test-Path -LiteralPath $java) -or -not (Test-Path -LiteralPath $helper
 if ($LASTEXITCODE -ne 0) {
   Stop-Install "AIVane could not update the $Client config (code $LASTEXITCODE; the message above says why). Fix that and run this again, or open AIVane > Settings > AI tools (MCP) and copy the setup for $Client."
 }
+# Browser extension: open its store page in the user's own browser, never in the agent's built-in browser.
+$ChromeStore = 'https://chromewebstore.google.com/detail/gaeifnpdkgmchkdfilibapkdiecaelmg'
+$EdgeStore = 'https://microsoftedge.microsoft.com/addons/detail/amieamibkealafbdpndfjnjehadmfbbe'
+function Test-AIVaneExtension([string]$UserData, [string[]]$Ids) {
+  foreach ($id in $Ids) {
+    $found = Get-ChildItem -LiteralPath $UserData -Directory -ErrorAction SilentlyContinue |
+      Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "Extensions\$id") }
+    if ($found) { return $true }
+  }
+  return $false
+}
+$chromeData = Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data'
+$edgeData = Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'
+if ((Test-AIVaneExtension $chromeData @('gaeifnpdkgmchkdfilibapkdiecaelmg')) -or
+    (Test-AIVaneExtension $edgeData @('amieamibkealafbdpndfjnjehadmfbbe', 'gaeifnpdkgmchkdfilibapkdiecaelmg'))) {
+  Write-Output 'AIVANE_EXTENSION: installed'
+} else {
+  $progId = $null
+  foreach ($key in 'UserChoiceLatest', 'UserChoice') {
+    $choice = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\$key" -ErrorAction SilentlyContinue
+    if ($choice -and $choice.ProgId) { $progId = $choice.ProgId; break }
+  }
+  $browser = $null
+  if ($progId -like 'ChromeHTML*') { $browser = 'chrome'; $store = $ChromeStore }
+  elseif ($progId -like 'MSEdgeHTM*') { $browser = 'edge'; $store = $EdgeStore }
+  if ($browser) {
+    # explorer.exe hands the link to the default browser outside the agent's own process or container.
+    Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList $store
+    Write-Output "AIVANE_EXTENSION: opened $browser"
+  } else {
+    Write-Output 'AIVANE_EXTENSION: open-manually'
+  }
+}
 Write-Output 'AIVANE_INSTALL_OK'
 ```
 
@@ -351,6 +390,12 @@ What it does:
   config file (Codex `~/.codex/config.toml`, Claude Code `~/.claude.json`,
   Cursor `~/.cursor/mcp.json`), keeps everything else and makes a one-time
   backup.
+- Checks whether the AIVane browser extension is already in Chrome or Edge.
+  If not, it opens the extension's store page in Google Chrome (or in
+  Microsoft Edge when Chrome is not installed), in the user's own browser
+  (not your built-in browser, where the extension cannot work). It prints one
+  line `AIVANE_EXTENSION: installed`, `AIVANE_EXTENSION: opened chrome|edge`
+  or `AIVANE_EXTENSION: open-manually` for step 4.
 
 ```bash
 #!/bin/bash
@@ -516,6 +561,24 @@ fi
 if ! "$JAVA" -jar "$HELPER" --install-config "$CLIENT"; then
   fail "AIVane could not update the $CLIENT config (the message above says why). Fix that and run this again, or open AIVane > Settings > AI tools (MCP) and copy the setup for $CLIENT."
 fi
+# Browser extension: open its store page in the user's own browser, never in the agent's built-in browser.
+has_extension() { # <user data dir> <extension id>
+  for dir in "$1"/*/Extensions/"$2"; do [ -d "$dir" ] && return 0; done
+  return 1
+}
+CHROME_DATA="$HOME/Library/Application Support/Google/Chrome"
+EDGE_DATA="$HOME/Library/Application Support/Microsoft Edge"
+if has_extension "$CHROME_DATA" gaeifnpdkgmchkdfilibapkdiecaelmg \
+  || has_extension "$EDGE_DATA" amieamibkealafbdpndfjnjehadmfbbe \
+  || has_extension "$EDGE_DATA" gaeifnpdkgmchkdfilibapkdiecaelmg; then
+  echo "AIVANE_EXTENSION: installed"
+elif open -a "Google Chrome" "https://chromewebstore.google.com/detail/gaeifnpdkgmchkdfilibapkdiecaelmg" 2>/dev/null; then
+  echo "AIVANE_EXTENSION: opened chrome"
+elif open -a "Microsoft Edge" "https://microsoftedge.microsoft.com/addons/detail/amieamibkealafbdpndfjnjehadmfbbe" 2>/dev/null; then
+  echo "AIVANE_EXTENSION: opened edge"
+else
+  echo "AIVANE_EXTENSION: open-manually"
+fi
 echo "AIVANE_INSTALL_OK"
 ```
 
@@ -530,11 +593,20 @@ message (use your agent's name), then stop:
 > Record & Replay is installed. Restart Codex, then tell me what to record,
 > for example "Record me downloading this month's invoice from example.com".
 >
-> For websites, add the AIVane extension to Chrome or Edge:
-> [Chrome Web Store](https://chromewebstore.google.com/detail/gaeifnpdkgmchkdfilibapkdiecaelmg)
-> or [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/amieamibkealafbdpndfjnjehadmfbbe),
-> click **Add**, in the browser profile where you are signed in to those
+> For websites, I opened the AIVane extension page in Chrome. Click
+> **Add to Chrome** there, in the profile where you are signed in to those
 > sites. Not needed for desktop apps.
+
+Choose the extension paragraph by the script's `AIVANE_EXTENSION:` line:
+
+- `installed`: leave the paragraph out.
+- `opened chrome`: as above. `opened edge`: "I opened the AIVane extension
+  page in Microsoft Edge. Click **Get** there, ...".
+- `open-manually`: "For websites, open this page in Chrome or Edge and add
+  the AIVane extension: <link>" with the
+  [Chrome Web Store](https://chromewebstore.google.com/detail/gaeifnpdkgmchkdfilibapkdiecaelmg) link. Do not open the
+  page in your own built-in browser: an extension installed there does not
+  record the user's browser.
 
 On a Mac whose default browser is Safari, add one line: "Safari is not
 supported yet; use Chrome or Edge."
