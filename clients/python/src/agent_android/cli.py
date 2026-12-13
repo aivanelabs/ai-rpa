@@ -544,7 +544,19 @@ def _command_index(argv: List[str]) -> int:
     return index
 
 
+def _use_utf8_output() -> None:
+    """Print the tree and other non-ASCII output on consoles and pipes that default to a legacy code page."""
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        if encoding != "utf8" and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main() -> int:
+    _use_utf8_output()
     argv = sys.argv[1:]
     index = _command_index(argv)
     if index < len(argv):
