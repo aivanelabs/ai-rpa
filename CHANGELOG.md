@@ -4,6 +4,8 @@ All notable changes to this repository are documented here. The format follows [
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
 The repository now leads with Record & Replay for AI agents: record a browser or desktop task once and let Claude Code, Codex or Cursor replay it.
 
 ### Added
@@ -13,7 +15,7 @@ The repository now leads with Record & Replay for AI agents: record a browser or
 - **Plugins**: a Codex plugin ("Record & Replay (AIVane)") and a Claude Code plugin with the cloud MCP server, both from this repository's marketplaces.
 - **Computer automation skill** (`skills/computer-automation`, previously named `aivane`): run, follow and create saved AIVane automations from any MCP client, including the cloud server `https://app.aivane.net/mcp`, with run receipts and self-healing.
 - **Phone tasks in Record & Replay**: with a phone paired to AIVane Desktop, your agent can record a task on the phone and replay it later.
-- **Save Android recordings as Applications** (`agent-android` 0.1.9): successful taps and typing over LAN are recorded on your computer; `agent-android save` exports and checks them, `session clear` discards them, and `save --upload` with `sign-in` stores them in your AIVane account library.
+- **Save Android recordings as Applications** (`agent-android` 0.1.9, template linter 0.1.2): successful taps and typing over LAN are recorded on your computer; `agent-android save` exports and checks them, `session clear` discards them, and `save --upload` with `sign-in` stores them in your AIVane account library.
 - A short Record & Replay demo video at the top of the README.
 
 ### Changed
@@ -36,5 +38,6 @@ The repository now leads with Record & Replay for AI agents: record a browser or
 
 Earlier releases and their APKs: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases).
 
-[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.1.8...HEAD
+[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/aivanelabs/ai-rpa/compare/v0.1.8...v0.2.0
 [0.1.8]: https://github.com/aivanelabs/ai-rpa/releases/tag/v0.1.8
