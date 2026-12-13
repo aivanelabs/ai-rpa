@@ -71,6 +71,12 @@ What it does:
   signature), and installs it silently with
   `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART` into
   `%LOCALAPPDATA%\Programs\AIVane`. No administrator rights are needed.
+- If your agent app is itself a packaged Windows app (for example the Codex
+  desktop app), Windows would redirect the installation into that app's private
+  folder, where the browser extension and Windows cannot find AIVane. The
+  script detects this, runs the installer once through a Windows scheduled task
+  so AIVane lands in its normal folder, and removes a copy that an earlier run
+  left in the private folder (after asking that copy to close).
 - Checks that `AIVane.exe` exists, then runs AIVane's own
   `--install-config <client>`, which adds or replaces only the `aivane` MCP
   server entry in your config file (Codex `%USERPROFILE%\.codex\config.toml`,
@@ -111,6 +117,49 @@ function ConvertTo-ReleaseVersion([string]$Text) {
   return New-Object System.Version -ArgumentList $major, $minor, $patch, $preview
 }
 
+# A packaged agent app (MSIX, for example the Codex desktop app) runs this script inside its container, where
+# writes to %LOCALAPPDATA% are redirected to the app's private LocalCache folder. Find out whether that is the case.
+function Get-PackageFamilyName {
+  try {
+    Add-Type -Namespace AIVaneInstall -Name Package -MemberDefinition @'
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+public static extern int GetCurrentPackageFamilyName(ref uint length, System.Text.StringBuilder name);
+'@ -ErrorAction Stop
+    $length = [uint32]0
+    $result = [AIVaneInstall.Package]::GetCurrentPackageFamilyName([ref]$length, $null)
+    if ($result -ne 122) { return $null } # 15700: not packaged; 122: buffer too small, so there is a package
+    $name = New-Object System.Text.StringBuilder -ArgumentList ([int]$length)
+    if ([AIVaneInstall.Package]::GetCurrentPackageFamilyName([ref]$length, $name) -ne 0) { return $null }
+    return $name.ToString()
+  } catch {
+    Write-Output "Could not check whether this agent runs as a packaged app ($($_.Exception.Message)); installing directly."
+    return $null
+  }
+}
+
+# Run the installer outside the agent's container: a one-time scheduled task in the user's own session.
+function Invoke-SetupOutsideContainer([string]$Installer, [string]$Arguments) {
+  $task = 'AIVane setup ' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
+  $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+  $action = New-ScheduledTaskAction -Execute $Installer -Argument $Arguments
+  $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+  $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+  Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Settings $settings -Force | Out-Null
+  try {
+    Start-ScheduledTask -TaskName $task
+    $deadline = (Get-Date).AddMinutes(30)
+    do {
+      Start-Sleep -Seconds 3
+      $info = Get-ScheduledTaskInfo -TaskName $task
+      $state = (Get-ScheduledTask -TaskName $task).State
+    } while (($state -eq 'Running' -or $info.LastTaskResult -eq 267011) -and (Get-Date) -lt $deadline)
+    if ($state -eq 'Running') { Stop-Install 'Setup did not finish within 30 minutes. Restart the computer, then run this again.' }
+    return [int]$info.LastTaskResult
+  } finally {
+    Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue
+  }
+}
+
 function Get-AppDir {
   $entry = Get-ItemProperty -Path $UninstallKey -ErrorAction SilentlyContinue
   if ($entry -and $entry.InstallLocation) { return $entry.InstallLocation.TrimEnd('\') }
@@ -119,6 +168,31 @@ function Get-AppDir {
 
 if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or -not [Environment]::Is64BitOperatingSystem) {
   Stop-Install 'AIVane Desktop needs 64-bit Windows 10 or 11.'
+}
+
+$packageFamily = Get-PackageFamilyName
+if ($packageFamily) {
+  Write-Output "This agent runs as the packaged app $packageFamily; AIVane will be installed outside its private folder."
+  # An earlier run may have installed AIVane into the agent's private folder, where nothing outside the agent sees it.
+  $privateDir = Join-Path $env:LOCALAPPDATA "Packages\$packageFamily\LocalCache\Local\Programs\AIVane"
+  if (Test-Path -LiteralPath (Join-Path $privateDir 'AIVane.exe')) {
+    Write-Output "Removing the AIVane copy that an earlier setup left in $privateDir."
+    $privateExe = Join-Path $privateDir 'AIVane.exe'
+    & $privateExe --request-exit | Out-Null
+    Start-Sleep -Seconds 3
+    # Only this agent's own MCP connection to that copy is stopped (the agent reconnects after its restart).
+    $mcpJava = Join-Path $DefaultAppDir 'resources\bundle\jre\bin\java.exe'
+    $mcpJar = Join-Path $DefaultAppDir 'resources\bundle\helper\mcp-server.jar'
+    Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" | Where-Object {
+      $_.ExecutablePath -eq $mcpJava -and $_.CommandLine -like "*-jar*$mcpJar*"
+    } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 2
+    try {
+      Remove-Item -LiteralPath $privateDir -Recurse -Force -ErrorAction Stop
+    } catch {
+      Stop-Install "AIVane is still running from an earlier setup. Quit AIVane from its icon in the system tray, then run this again."
+    }
+  }
 }
 
 # What is installed now?
@@ -211,14 +285,18 @@ if ($needInstall) {
   }
 
   $log = Join-Path $env:TEMP 'AIVane-setup.log'
-  $setup = Start-Process -FilePath $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$log`"" -Wait -PassThru
-  switch ($setup.ExitCode) {
+  if ($packageFamily) {
+    $exitCode = Invoke-SetupOutsideContainer $installer "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$log`""
+  } else {
+    $exitCode = (Start-Process -FilePath $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$log`"" -Wait -PassThru).ExitCode
+  }
+  switch ($exitCode) {
     0 { Write-Output 'AIVane Desktop installed.' }
     30 { Write-Output "AIVane Desktop installed, but Windows did not register its aivane:// links. Everything else works; running the installer again later fixes it. Log: $log" }
     7 { Stop-Install "AIVane is running and did not close for the upgrade (it may be busy or waiting for an answer in its window). Let it finish, then run this again. Log: $log" }
     31 { Stop-Install "Another AI app's connection to AIVane could not be closed for the upgrade. Close the other AI apps that use AIVane, then run this again. Log: $log" }
     { $_ -in 2, 5 } { Stop-Install "Setup was cancelled. Run this again when ready. Log: $log" }
-    default { Stop-Install "Setup ended with code $($setup.ExitCode). Run this again; if it repeats, $Manual. Log: $log" }
+    default { Stop-Install "Setup ended with code $exitCode. Run this again; if it repeats, $Manual. Log: $log" }
   }
 }
 
