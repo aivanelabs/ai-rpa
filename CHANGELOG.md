@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to this repository are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and repository releases use [Semantic Versioning](https://semver.org/). The `agent-android` CLI and the template linter keep their own package versions on PyPI.
+
+## [Unreleased]
+
+The repository now leads with Record & Replay for AI agents: record a browser or desktop task once and let Claude Code, Codex or Cursor replay it.
+
+### Added
+
+- **Record & Replay skill** (`skills/record-replay`) for Codex, Claude Code and Cursor on Windows and macOS. Record a task in Chrome, Edge or a desktop app once, then ask your agent to replay it, run it for every row of a spreadsheet, show a screenshot of a run, schedule it or give it a webhook. When a site changes, the agent repairs the run with you. You can also describe a task in words or let the agent do it once with AIVane's tools and keep it.
+- **One-sentence install for agents** ([INSTALL-FOR-AGENTS.md](INSTALL-FOR-AGENTS.md)): the agent installs the free AIVane Desktop for Windows or macOS, connects itself and opens the AIVane browser extension's store page in your own browser.
+- **Plugins**: a Codex plugin ("Record & Replay (AIVane)") and a Claude Code plugin with the cloud MCP server, both from this repository's marketplaces.
+- **Computer automation skill** (`skills/computer-automation`, previously named `aivane`): run, follow and create saved AIVane automations from any MCP client, including the cloud server `https://app.aivane.net/mcp`, with run receipts and self-healing.
+- **Phone tasks in Record & Replay**: with a phone paired to AIVane Desktop, your agent can record a task on the phone and replay it later.
+- **Save Android recordings as Applications** (`agent-android` 0.1.9): successful taps and typing over LAN are recorded on your computer; `agent-android save` exports and checks them, `session clear` discards them, and `save --upload` with `sign-in` stores them in your AIVane account library.
+- A short Record & Replay demo video at the top of the README.
+
+### Changed
+
+- The README, descriptions and skills list now put Record & Replay first, computer automation second and Android phone control third. Every `npx skills add` command installs one named skill.
+- The Android app is downloaded from [aivane.net/download](https://aivane.net/download); GitHub Releases attach the same APK. The repository no longer contains `aivane.apk`.
+- The Android guides match the current AIVane app: the phone's address is in Settings › LAN control › Copy address, and an optional access code is passed with `--token`.
+- Recorded Android input targets the element by its locator, and steps that only have screen coordinates are labelled as such.
+
+### Fixed
+
+- Installing from the Codex desktop app on Windows no longer puts AIVane into Codex's private folder, where Windows and the browser extension could not find it. Setup also works after the AIVane folder was deleted by hand, and the agent asks for full access once instead of failing inside a command sandbox.
+- The installer download resumes and retries after a stalled connection.
+- Website recordings started by an agent begin by themselves after the countdown instead of waiting for you to press Record.
+- `agent-android --list` and other tree output no longer fail on Windows when the output is piped to an agent or a file.
+- The app launch chooser can be selected explicitly when Android asks which app should open.
+- The `computer-automation` skill's description parses as valid YAML.
+
+## [0.1.8] - 2026-06-09
+
+Earlier releases and their APKs: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases).
+
+[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/aivanelabs/ai-rpa/releases/tag/v0.1.8
