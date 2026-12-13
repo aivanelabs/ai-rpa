@@ -4,6 +4,11 @@ All notable changes to this repository are documented here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+
+- The template linter (`aivane-template-linter` 0.1.3) checks Applications against the current OperationType and guard condition schemas; 0.1.2 still carried the June schemas.
+- The `aivane` plugin is version 1.2.0, so plugin users receive the updated Record & Replay skill.
+
 ## [0.2.0] - 2026-12-13
 
 The repository now leads with Record & Replay for AI agents: record a browser or desktop task once and let Claude Code, Codex or Cursor replay it.
