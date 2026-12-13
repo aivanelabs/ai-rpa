@@ -1,14 +1,32 @@
 # Skills
 
-Installable agent skills from `aivanelabs/ai-rpa`. Each skill lives in its own directory with a `SKILL.md`.
+Installable agent skills from `aivanelabs/ai-rpa`. Each skill lives in its own directory with a `SKILL.md` and can be installed on its own with the [skills.sh CLI](https://skills.sh) (`npx skills add`; add `-g -a <agent>` to install globally for one agent, for example `-g -a codex`).
 
-| Skill | Who it is for | What it needs |
-| --- | --- | --- |
-| [`record-replay/`](record-replay/SKILL.md) | Codex, Claude Code and Cursor users on Windows or macOS who want Record & Replay: do a browser or desktop app task once, then the agent replays it through AIVane Desktop (faster, no tokens per step), runs it for every spreadsheet row, schedules it, creates webhooks and repairs runs | Windows 10/11 or macOS 12+. The agent installs and connects AIVane Desktop itself ([INSTALL-FOR-AGENTS.md](../INSTALL-FOR-AGENTS.md)); browser recordings need the AIVane extension for Chrome or Edge |
-| [`computer-automation/`](computer-automation/SKILL.md) | Anyone who wants an AI agent (Claude, ChatGPT, Codex, Cursor, Hermes, OpenClaw and other MCP clients) to run, follow and create AIVane browser and desktop automations: scraping and data extraction to CSV, Excel or Google Sheets, form filling, portal sign-in and downloads | The AIVane MCP server: cloud `https://app.aivane.net/mcp` (OAuth, free account) or the local server of AIVane Desktop for Windows or macOS |
-| [`agent-android/`](agent-android/SKILL.md) | Developers who want an agent or a terminal to control an Android phone over LAN (beta): launcher app discovery, launch, inspect, and stepwise interaction | The installed `agent-android` CLI and the AIVane Android REPL APK on a phone in the same network ([guide](../docs/android/README.md)) |
+### Desktop & browser
+
+| Skill | What it does | Platform | Install |
+| --- | --- | --- | --- |
+| [`record-replay`](record-replay/SKILL.md) | Record a browser or desktop app task once, then let Codex, Claude Code or Cursor replay it through AIVane Desktop (no tokens per replay), run it for every spreadsheet row, schedule it and repair it | Windows 10/11, macOS 12+; Chrome or Edge with the AIVane extension for websites | `npx skills add aivanelabs/ai-rpa --skill record-replay` |
+
+The agent installs and connects AIVane Desktop itself: ask it "Install Record & Replay from github.com/aivanelabs/ai-rpa and set it up for me" ([INSTALL-FOR-AGENTS.md](../INSTALL-FOR-AGENTS.md)).
+
+### Cloud MCP
+
+| Skill | What it does | Platform | Install |
+| --- | --- | --- | --- |
+| [`computer-automation`](computer-automation/SKILL.md) | Run, follow and create saved AIVane automations from any MCP client (Claude, ChatGPT, Codex, Cursor, Hermes, OpenClaw): scraping to CSV, Excel or Google Sheets, form filling, portal sign-in and downloads | Any OS with the AIVane cloud MCP server (`https://app.aivane.net/mcp`, free account), or the local server of AIVane Desktop | `npx skills add aivanelabs/ai-rpa --skill computer-automation` |
+
+### Android
+
+| Skill | What it does | Platform | Install |
+| --- | --- | --- | --- |
+| [`agent-android`](agent-android/SKILL.md) | Control an Android phone over LAN from an agent or a terminal (beta): find and launch apps, inspect the screen, tap, type, swipe and save the steps as an Application | The AIVane Android app ([aivane.net/download](https://aivane.net/download)) on a phone in the same Wi-Fi, plus the `agent-android` CLI (`uv tool install aivane-agent-android`); [guide](../docs/android/README.md) | `npx skills add aivanelabs/ai-rpa --skill agent-android` |
 
 `record-replay` and `computer-automation` are also published as one plugin, `plugins/aivane/`: for Codex (marketplace `.agents/plugins/marketplace.json`, no bundled MCP server) and for Claude Code (marketplace `.claude-plugin/marketplace.json`, with the cloud MCP server).
+
+## Maintenance rule
+
+Add every new scenario skill (a skill for one kind of task or site) under `skills/<name>/` so it can be installed on its own with `npx skills add aivanelabs/ai-rpa --skill <name>`. Do not add it to the default plugin `plugins/aivane/`: the plugin keeps only the core entry skills, `record-replay` and `computer-automation`, so installing it stays small and predictable.
 
 ## Install the `record-replay` skill
 

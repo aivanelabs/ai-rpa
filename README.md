@@ -1,12 +1,14 @@
-# Record & Replay for your AI agent
+# Record & Replay for AI agents: browser and desktop automation for Claude Code, Codex and Cursor
 
-Show Codex, Claude Code or Cursor a browser or desktop app task once, and it replays the task for you whenever you ask, provided by the AIVane plugin.
+Record & Replay gives AI agents browser and desktop automation: record a task once in Chrome, Edge or a Windows or macOS desktop app, and Claude Code, Codex or Cursor replays it whenever you ask, faster and with no tokens per replay. It is provided by the open-source AIVane plugin and the free AIVane Desktop app.
 
 Paste this into your agent:
 
 ```text
 Install Record & Replay from github.com/aivanelabs/ai-rpa and set it up for me.
 ```
+
+https://github.com/user-attachments/assets/343148b6-4c07-40e7-abe9-c7e652723d06
 
 - **Faster.** AIVane replays the saved steps directly instead of your agent working through every click again.
 - **No tokens per replay.** Your agent starts the run and reads the result; the steps themselves use no AI.
@@ -18,13 +20,13 @@ Install Record & Replay from github.com/aivanelabs/ai-rpa and set it up for me.
 
 After the restart, just talk to your agent:
 
-- "Record me downloading this month's invoice from my supplier's portal." Do the task once; press **Finish and hand to <agent>**.
+- "Record me downloading this month's invoice from my supplier's portal." AIVane opens the site and starts recording after a 3-second countdown. Do the task once, then press **Finish and hand to Codex** on the AIVane toolbar (the button names your agent).
 - "Run the invoice download." "Show me a screenshot of the result."
 - "Do this for every row of orders.xlsx."
 - "Run it every day at 9:00." "Give me a webhook for it." (Schedules and webhooks depend on your AIVane plan; the agent tells you if yours does not include them.)
 - When a site changes, the agent repairs the run with you instead of starting over.
 
-Recordings work in Chrome or Edge (with the AIVane extension, which the agent links for you; Safari is not supported yet) and in desktop apps on Windows and macOS. Recordings and replays run on your computer; you can also see them in the AIVane window.
+Recordings work in Chrome or Edge with the AIVane extension (the agent opens its store page in your own browser; Safari is not supported yet) and in desktop apps on Windows and macOS. Recordings and replays run on your computer; you can also see them in the AIVane window.
 
 How the agent installs it: [INSTALL-FOR-AGENTS.md](INSTALL-FOR-AGENTS.md). The skill: [`skills/record-replay`](skills/record-replay/SKILL.md). To install only the skills or the plugin yourself:
 
@@ -36,25 +38,17 @@ npx skills add aivanelabs/ai-rpa -g -a codex -s record-replay computer-automatio
 codex plugin marketplace add aivanelabs/ai-rpa
 ```
 
-## See it in action
-
-### Android: add a calendar event
-
-https://github.com/user-attachments/assets/f4e48dd4-386c-4df5-936e-37c3fa650fd4
-
-### Android: search on Xiaohongshu
-
-https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
-
 ## Choose your path
 
 | I want to... | Use | Details |
 | --- | --- | --- |
 | **① Record a task once and let my agent replay it** (Windows or macOS; Codex, Claude Code, Cursor) | [`skills/record-replay`](skills/record-replay/SKILL.md) + AIVane Desktop, installed by the agent | [Record & Replay](#record--replay) |
-| **② Run saved automations from other clients** (Claude, ChatGPT, Hermes, OpenClaw, Linux) | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + the AIVane cloud MCP server | [Other ways to connect](#other-ways-to-connect) |
-| **③ Control an Android phone over LAN** (beta) | [`skills/agent-android`](skills/agent-android/SKILL.md) + the `agent-android` CLI | [Android phone control over LAN](#android-phone-control-over-lan-beta) |
+| **② Run saved automations from any client** (Claude, ChatGPT, Hermes, OpenClaw, Linux; no desktop app) | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + the AIVane cloud MCP server | [Computer automation from any client](#computer-automation-from-any-client) |
+| **③ Automate an Android phone** (beta) | The AIVane Android app, with AIVane Desktop or the [`skills/agent-android`](skills/agent-android/SKILL.md) CLI over LAN | [Android phone automation](#android-phone-automation-beta) |
 
-## Other ways to connect
+If this saves you time, a star on GitHub helps other people find it.
+
+## Computer automation from any client
 
 **AIVane Cloud** (`https://app.aivane.net/mcp`, Streamable HTTP, OAuth sign-in, free AIVane account) runs saved automations in AIVane's cloud browser from any OS: scraping and data extraction to CSV, Excel or Google Sheets, form filling, portal sign-in and downloads. It cannot record; connect only one AIVane server per client.
 
@@ -72,11 +66,13 @@ hermes skills install aivanelabs/ai-rpa/skills/computer-automation
 
 Claude (claude.ai, Claude Desktop), ChatGPT and VS Code connect from their own connector or MCP settings with the same address. Setup for each client: [`skills/computer-automation/references/setup.md`](skills/computer-automation/references/setup.md) and [aivane.net/docs/ai-tools](https://aivane.net/docs/ai-tools/). More install options: [skills/README.md](skills/README.md).
 
-## Android phone control over LAN (beta)
+## Android phone automation (beta)
 
-**AIVane Android REPL Beta** controls an Android phone from your desktop or AI agent: inspect UI, tap, type, launch apps, and capture screenshots locally over LAN.
+Install the **AIVane** Android app from [aivane.net/download](https://aivane.net/download) (the APK is also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)) and turn on its Accessibility service when the app asks. Then pick one way to use it.
 
-First install the APK from [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) on the phone and enable the AIVane accessibility service. Then:
+**With AIVane Desktop.** On the computer, open AIVane › Devices › Connect phone, pick the phone and type the pairing code it shows in Settings › LAN control. Your agent can then record a phone task ("Record me adding a calendar event on my phone") and replay it later, like any other recording. Signed in to your AIVane account, the phone app also lists and runs your automations, and you can describe a new one in words (New automation; Describe needs an AIVane plan that includes it).
+
+**From the command line over LAN (developers).** No AIVane Desktop and no account are needed. Keep the phone and the computer on the same Wi-Fi, then copy the phone's address in AIVane › Settings › LAN control › **Copy address** (tap Start service first if it is stopped):
 
 ```bash
 uv tool install aivane-agent-android
@@ -84,9 +80,21 @@ npx skills add aivanelabs/ai-rpa --skill agent-android
 agent-android --health --url http://<device-ip>:8080
 ```
 
-Full guide with demos, quickstart, REPL commands, template upload and validation: [docs/android/README.md](docs/android/README.md).
+If you set an access code in LAN control › Port and access code, add `--token <code>` to every command. Full guide with quickstart, REPL commands, template upload and validation: [docs/android/README.md](docs/android/README.md).
+
+### See it in action
+
+Add a calendar event:
+
+https://github.com/user-attachments/assets/f4e48dd4-386c-4df5-936e-37c3fa650fd4
+
+Search on Xiaohongshu:
+
+https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 ### Save an Android Application
+
+`save`, `session clear`, `sign-in` and `sign-out` need `agent-android` 0.1.9 or later.
 
 Use the same phone endpoint URL and `--session` name for one-off commands, the REPL, and `save`. The endpoint URL identifies the device for recording. If a phone's address changes, it has a separate recording. A different phone at the same URL shares that recording. Omit `--session` to use `default`, or choose a new name to start a separate recording.
 
@@ -115,13 +123,13 @@ agent-android --application-bundle demo-app.zip --url http://<device-ip>:8080 --
 | Path | Contents |
 | --- | --- |
 | [`INSTALL-FOR-AGENTS.md`](INSTALL-FOR-AGENTS.md) | Steps an agent follows to install AIVane Desktop (Windows or macOS) and connect itself |
-| [`skills/`](skills/README.md) | Installable agent skills: `record-replay/` (Record & Replay with AIVane Desktop), `computer-automation/` (browser and desktop automations via MCP) and `agent-android/` (Android LAN beta) |
+| [`skills/`](skills/README.md) | Installable agent skills: `record-replay/` (Record & Replay with AIVane Desktop), `computer-automation/` (run and create automations via MCP from any client) and `agent-android/` (Android phone over LAN, beta) |
 | [`plugins/`](plugins/aivane/README.md) | `plugins/aivane/` bundles `record-replay` and `computer-automation` for Codex (marketplace [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)) and Claude Code (marketplace [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), plus the cloud MCP server) |
 | [`examples/`](examples/README.md) | Example AIVane automations (Applications), plus the Android smoke flow and ADB launch helpers |
 | `clients/` | Publishable Python packages: [`clients/python/`](clients/python/README.md) (`aivane-agent-android`, command `agent-android`) and [`clients/template-linter/`](clients/template-linter/README.md) (`aivane-template-linter`, command `aivane-template-lint`) |
-| `docs/` | [`docs/android/`](docs/android/README.md) Android beta guide (it links the quickstart, install, protocol, permissions and release docs in `docs/`); [`docs/templates/`](docs/templates/README.md) template authoring and linting; [`docs/operation-types/`](docs/operation-types/README.md) OperationType reference; `docs/assets/` media |
+| `docs/` | [`docs/android/`](docs/android/README.md) Android guide (it links the quickstart, install, protocol, permissions and release docs in `docs/`); [`docs/templates/`](docs/templates/README.md) template authoring and linting; [`docs/operation-types/`](docs/operation-types/README.md) OperationType reference; `docs/assets/` media |
 | `scripts/` | Repository tooling, for example `sync_plugin_skills.py`, which copies `skills/record-replay/` and `skills/computer-automation/` into the plugin |
-| `aivane.apk` | Android REPL beta APK build (releases are on [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)) |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each release |
 
 ## Contributing, security, license
 
