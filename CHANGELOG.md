@@ -4,8 +4,13 @@ All notable changes to this repository are documented here. The format follows [
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-13
+
+AIVane 1.0.34 for Android adds guided tutorials, run inputs, completion notifications, recent runs and AI credit usage.
+
 ### Fixed
 
+- The template linter (`aivane-template-linter` 0.1.4) now accepts `loadedTableColumn` for Android table reads.
 - The template linter (`aivane-template-linter` 0.1.3) checks Applications against the current OperationType and guard condition schemas; 0.1.2 still carried the June schemas.
 - The `aivane` plugin is version 1.2.0, so plugin users receive the updated Record & Replay skill.
 
@@ -43,6 +48,7 @@ The repository now leads with Record & Replay for AI agents: record a browser or
 
 Earlier releases and their APKs: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases).
 
-[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/aivanelabs/ai-rpa/compare/v0.1.8...v0.2.0
 [0.1.8]: https://github.com/aivanelabs/ai-rpa/releases/tag/v0.1.8

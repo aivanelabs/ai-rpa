@@ -11,6 +11,11 @@
   ],
   "parameters": [
     {
+      "name": "loadedTableColumn",
+      "type": "string",
+      "description": "Read text from one column of all loaded rows in a visible Android grid. Use //*[@resource-id='tableId']/*/*[@index='0']//TextView for the first column and select only the text field."
+    },
+    {
       "name": "xpath",
       "type": "string",
       "description": "Locate Android elements using XPath."
@@ -92,6 +97,7 @@
   ],
   "constraints": {
     "oneOfRequired": [
+      "loadedTableColumn",
       "xpath",
       "id",
       "text",
@@ -108,6 +114,7 @@
         "target": {
           "firstOf": [
             "element",
+            "loadedTableColumn",
             "xpath",
             "id",
             "text",
