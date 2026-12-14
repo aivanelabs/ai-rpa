@@ -70,7 +70,13 @@ Claude (claude.ai, Claude Desktop), ChatGPT and VS Code connect from their own c
 
 Install the **AIVane** Android app from [aivane.net/download](https://aivane.net/download) (the APK is also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)) and turn on its Accessibility service when the app asks. Then pick one way to use it.
 
-**With AIVane Desktop.** On the computer, open AIVane › Devices › Connect phone, pick the phone and type the pairing code it shows in Settings › LAN control. Your agent can then record a phone task ("Record me adding a calendar event on my phone") and replay it later, like any other recording. Signed in to your AIVane account, the phone app also lists and runs your automations, and you can describe a new one in words (New automation; Describe needs an AIVane plan that includes it).
+**On your phone.** Sign in to run a saved automation or choose **New automation** to describe a task if your plan includes Describe. In **Recent runs**, open a run to review its steps and play back any saved pictures.
+
+To change a saved phone automation, open it from **Automations**. Tap a step to edit it, then choose **Save new version**. Or choose **AI edit** and ask, for example, “Set the timeout for step 2 to 12 seconds.” Sending a request shares your message and editable steps with Hosted AI and uses credits. You can ask for another change before choosing **Apply and save**.
+
+To restore an earlier version, tap the version below the automation name, select an earlier entry and choose **Restore**. This saves a new version and keeps the current one in history.
+
+**With AIVane Desktop.** On the computer, open AIVane › Devices › Connect phone, pick the phone and type the pairing code it shows in Settings › LAN control. Your agent can then record a phone task ("Record me adding a calendar event on my phone") and replay it later, like any other recording.
 
 **From the command line over LAN (developers).** No AIVane Desktop and no account are needed. Keep the phone and the computer on the same Wi-Fi, then copy the phone's address in AIVane › Settings › LAN control › **Copy address** (tap Start service first if it is stopped):
 

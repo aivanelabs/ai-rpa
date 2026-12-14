@@ -4,6 +4,10 @@ All notable changes to this repository are documented here. The format follows [
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-14
+
+AIVane 1.0.35 for Android lets you review saved step pictures, edit steps manually or with AI, and restore earlier versions of a phone automation.
+
 ## [0.2.1] - 2026-12-13
 
 AIVane 1.0.34 for Android adds guided tutorials, run inputs, completion notifications, recent runs and AI credit usage.
@@ -48,7 +52,8 @@ The repository now leads with Record & Replay for AI agents: record a browser or
 
 Earlier releases and their APKs: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases).
 
-[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/aivanelabs/ai-rpa/compare/v0.1.8...v0.2.0
 [0.1.8]: https://github.com/aivanelabs/ai-rpa/releases/tag/v0.1.8
