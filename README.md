@@ -70,7 +70,9 @@ Claude (claude.ai, Claude Desktop), ChatGPT and VS Code connect from their own c
 
 Install the **AIVane** Android app from [aivane.net/download](https://aivane.net/download) (the APK is also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)) and turn on its Accessibility service when the app asks. Then pick one way to use it.
 
-**On your phone.** Sign in to run a saved automation or choose **New automation** to describe a task if your plan includes Describe. In **Recent runs**, open a run to review its steps and play back any saved pictures.
+**On your phone.** Sign in to run a saved automation. To create one, choose **New automation** and **Build steps manually**, enter a name, add steps and choose **Save automation**. If your plan includes Describe, you can also describe a task.
+
+Choose **Save step pictures** and **All steps** to capture each step. Protected screens are skipped. If screen sharing is off, you can start sharing or run once without pictures. In **Recent runs**, tap a picture for full-screen playback, pause or move between steps.
 
 To change a saved phone automation, open it from **Automations**. Tap a step to edit it, then choose **Save new version**. Or choose **AI edit** and ask, for example, “Set the timeout for step 2 to 12 seconds.” Sending a request shares your message and editable steps with Hosted AI and uses credits. You can ask for another change before choosing **Apply and save**.
 
