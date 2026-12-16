@@ -12,13 +12,13 @@ This guide covers the prerequisites for controlling an Android phone over LAN wi
 
 - Make sure the desktop/laptop and phone are on the same Wi-Fi network (no VPN/proxy).
 - Find the phone's address in the AIVane app: Settings › LAN control. It shows the address (for example `http://192.168.3.207:8080`) while the service runs; tap **Copy address**, or **Start service** first if it is stopped.
-- If you set an access code in LAN control › Port and access code, add `--token <code>` to every `agent-android` command (or `curl -H "X-Api-Token: <code>"`).
+- If you set an access code in LAN control › Port and access code, configure `AIVANE_API_TOKEN` privately in the CLI environment. Keep the access code out of chat, command lines and logs.
 - Confirm connectivity with `adb connect <ip>:5555` (optional) and `curl http://<ip>:8080/health`.
 
 ## Why this beta uses the phone as the server
 
 - The phone hosts the public beta HTTP service locally, and the desktop connects directly to it.
-- This keeps the control loop local: UI inspection, taps, inputs, and screenshots stay on the phone and controlling machine.
+- The CLI talks to the phone over LAN HTTP. Use a private trusted network. Actions may leave selectors in a local session log, and an AI agent may relay tool results to its provider.
 - No cloud service is required for the first-run smoke flow.
 - The tradeoff is that the current beta works only on the local network. A future optional server-side or relay path is being considered for wider remote access.
 
@@ -83,19 +83,19 @@ Then reopen the terminal and retry.
 1. Open the REPL client:  
    `agent-android --repl --url http://<device-ip>:8080`
 2. Inside the REPL save the URL (`set url ...`) and run: `health`, `apps`, `la <package>`, `list`, `tap <refId>`, `input <refId>`, `back`, `press home`.
-3. If you granted screenshot permission, run `screenshot` to confirm capture.
+3. Inspect the result with `list`. Skip screenshots during setup. A screenshot writes a file and requires an explicit request and a new local path, even if Android screen sharing was already allowed.
 
 This smoke ensures the base APIs and CLI actions function before automating larger flows.
 
 ### Optional account library upload
 
-Install the template linter from the repository root and keep its command on your `PATH`.
+Only workflow export needs the local validator. If missing, install it with permission and make its command available on `PATH`.
 
 ```bash
-python -m pip install -e clients/template-linter
+uv tool install aivane-template-linter==0.1.4
 ```
 
-Sign in with your account server's HTTPS origin, approve access in the system browser, and save to a fresh directory.
+Only upload at the user's request. First review the exported ZIP for private selectors and confirm its destination account, HTTPS server and workspace. Browser sign-in authorizes the CLI. The optional upload sends the workflow ZIP and revision metadata to that library.
 
 ```bash
 agent-android sign-in --url https://account.example.com

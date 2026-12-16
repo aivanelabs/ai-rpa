@@ -1,6 +1,6 @@
 ---
 name: agent-android
-description: Control Android over LAN without USB, ADB, or root.
+description: Control an Android phone on a trusted LAN. Record local actions and optionally export a workflow to the user’s AIVane library.
 metadata: {"openclaw":{"homepage":"https://github.com/aivanelabs/ai-rpa","requires":{"bins":["agent-android"]},"install":[{"id":"agent-android-uv","kind":"uv","package":"aivane-agent-android","bins":["agent-android"],"label":"Install agent-android CLI (uv)"}]}}
 ---
 
@@ -11,16 +11,17 @@ Use this skill to drive an Android device through the public `agent-android` bet
 Runtime prerequisites:
 
 - `agent-android` is available on `PATH`
-- if it is missing, install the CLI with `uv tool install aivane-agent-android`; then run `uv tool update-shell` if the command is still not found
+- If missing, ask before installing the published CLI. The matching CLI is `aivane-agent-android==0.1.9`. Use `uv tool install aivane-agent-android==0.1.9` only when authorized.
 - the user has provided a trusted device URL such as `http://<device-ip>:8080`; use the phone-side configured port if it is not `8080`
 - if the user does not know the URL, tell them where to find it: in the AIVane app, Settings › LAN control › **Copy address** (tap **Start service** first if it is stopped); the app's home screen does not show it
-- if the phone has an access code (LAN control › Port and access code), ask the user for it and pass `--token <code>` on every command; a `401 Unauthorized token` reply means the code is missing or wrong
+- For a protected phone (LAN control › Port and access code), have the user configure `AIVANE_API_TOKEN` privately in the controlling environment. Do not request it in chat or put it in a command, log or recording. A `401 Unauthorized token` response means the configured code is missing or wrong.
 
 The public path is local-first:
 
 - the phone hosts the lightweight HTTP service locally
 - the desktop connects directly to the phone URL, usually `http://<device-ip>:8080`
-- UI reads, taps, inputs, and screenshots stay on the phone and controlling machine
+- The CLI uses LAN HTTP. Use a private, trusted network. An access code does not encrypt the traffic. An agent may send its tool results to its model provider, so inspect only authorized screens.
+- Successful actions are recorded locally, including selectors that may contain visible text. Review the recording rules below before acting. Local control needs no account-library upload or screenshot file.
 - the current tradeoff is LAN-only control; an optional server-side or relay path may arrive later
 
 If an `agent-android` command suddenly stops working, first check whether the AIVane app or its local API service has exited on the phone.
@@ -87,11 +88,11 @@ Actions:
 - `agent-android --swipe up --swipe-xpath "//RecyclerView[1]" --url http://<device-ip>:8080`
 - `agent-android --back --url http://<device-ip>:8080`
 - `agent-android --press home --url http://<device-ip>:8080`
-- `agent-android --screenshot --url http://<device-ip>:8080`
+- Only if the user requests a screenshot file and approves its path, use `agent-android --screenshot <new-local-path> --url http://<device-ip>:8080`. Omitting the path still writes a file. Never use screenshots for a routine health check.
 - `agent-android --application-bundle app.zip --main-template-file __main__.json --url http://<device-ip>:8080`
 - `agent-android --template template.json --async --url http://<device-ip>:8080`
 - `agent-android --application-bundle app.zip --main-template-file __main__.json --async --url http://<device-ip>:8080`
-- `agent-android --upload foo.json --remote-path Templates/foo.json --url http://<device-ip>:8080`
+- Only on explicit request, copy the approved local file to the specified phone path with `agent-android --upload foo.json --remote-path Templates/foo.json --no-overwrite --url http://<device-ip>:8080`. This writes to the phone, not the account library.
 
 Waiting and output:
 
@@ -114,13 +115,9 @@ agent-android save demo-app --url http://<device-ip>:8080 --session demo
 
 On the agent machine, successful launch, tap, text entry, swipe, and key actions append to `~/.aivane/agent-android/sessions/<device>/<session>.jsonl`. The device directory is keyed by the phone endpoint URL. A changed address uses a separate recording, and a different phone at the same URL shares the existing one. Inspections, failed actions, and a launch waiting for chooser selection are omitted. Entered text becomes required Application inputs named `input_1`, `input_2`, and so on in entry order. Explicit clears remain clear actions. Tap locators can include the tapped element's visible text or accessibility description. That text is stored in the recording and export.
 
-Use `agent-android session clear --url http://<device-ip>:8080 --session demo` to discard the actions for that endpoint and session.
+Only when the user requests deletion of this local recording, use `agent-android session clear --url http://<device-ip>:8080 --session demo` to discard the actions for that endpoint and session.
 
-For `save`, install the linter from the ai-rpa repository root and ensure `aivane-template-lint` is on `PATH`. PyPI release 0.1.1 is missing the schemas for `android.press.enter`, `android.touch.drag`, and `android.touch.longPress`.
-
-```bash
-python -m pip install -e clients/template-linter
-```
+Workflow export requires `aivane-template-lint` on `PATH` to validate the generated template locally. Ordinary device control does not require it. If the user asks to export and the validator is missing, request permission before installing the published package with `uv tool install aivane-template-linter==0.1.4`. Do not install from an arbitrary working directory.
 
 Save runs locally and works with the phone disconnected. It creates `app.json` and `__main__.json` in the target directory and packages both in the sibling ZIP. Use a fresh output path. Empty sessions and lint errors return a nonzero exit code. The exported template labels coordinate-only targets and unstable chooser index selections.
 
@@ -142,7 +139,9 @@ use the session `save` above.
 
 ### Upload a saved Application to the account library
 
-When the user asks to upload, have them sign in through the system browser. Use their account server's HTTPS origin for `sign-in` and the recording's phone URL and session for `save`.
+This is optional and separate from local export. Never upload as part of inspection, a smoke test or a local save. Only proceed on an explicit request to send that workflow to the user's AIVane library.
+
+Before uploading, show the user which workflow ZIP will be sent and confirm the HTTPS account server, account and workspace. Review the ZIP's `app.json` and `__main__.json` for sensitive visible text and selectors. Keep private data local unless the user authorizes that transfer. The CLI sends the ZIP and revision metadata to the signed-in account server. The phone URL selects the local recording, not the upload destination. Sign in through the system browser. The following example uses placeholders.
 
 ```bash
 agent-android sign-in --url https://account.example.com
@@ -199,9 +198,9 @@ Use the REPL for exploratory tasks and smoke runs. Short aliases and long names 
 - `la <package>` or `launch <package>`
   Launch an app by package name.
 - `s [path]` or `screenshot [path]`
-  Capture a screenshot to an auto-generated or explicit path.
+  Writes a screenshot file. Use only on an explicit request for a file, with an approved new path. Never omit the path.
 - `up <local> <path>` or `upload <local> <path>`
-  Upload a local file to the phone. Overwrites by default; add `--no-overwrite` to reject an existing target.
+  Only transfer the file and destination the user approved. Pass `--no-overwrite` to reject an existing phone path. Obtain separate permission to overwrite.
 
 ### Wait And Inspect
 
@@ -263,7 +262,7 @@ Use the REPL for exploratory tasks and smoke runs. Short aliases and long names 
 
 - Zip the local folder containing the main template and child templates.
 - Run `agent-android --application-bundle app.zip --main-template-file __main__.json --url http://<device-ip>:8080`.
-- Use `--upload` only for standalone images, ordinary binary files, or one-off file sync.
+- For an explicitly approved file copy to the phone, use `--upload` with `--no-overwrite`. Confirm the source and destination first.
 
 ## Troubleshooting
 
@@ -272,7 +271,7 @@ Use the REPL for exploratory tasks and smoke runs. Short aliases and long names 
 - Re-open the app or restart the phone-side service (Settings › LAN control › Start service), then retry `curl http://<device-ip>:8080/health`.
 - If `health` works but UI commands fail, run `ss` to force-refresh the tree before tapping or inputting.
 - If `tx` or `ix` fails, run `vx <xpath>` and make sure the XPath resolves to exactly one runtime match.
-- If screenshots fail the first time, confirm the on-device MediaProjection permission prompt was accepted.
+- For a requested screenshot, Android screen-sharing consent is separate from permission to save a file. If the user declines either, stop capture.
 - If everything suddenly stops responding, confirm the phone IP did not change and that the desktop is still on the same LAN.
 
 ## When To Stop
