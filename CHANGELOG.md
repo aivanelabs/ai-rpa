@@ -4,6 +4,10 @@ All notable changes to this repository are documented here. The format follows [
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-16
+
+AIVane 1.0.40 for Android turns a supported web list into a reusable form-filling workflow. Review the first row, then run the rest and skip completed records on this phone. Includes CSV and Google Sheets support.
+
 ## [0.2.3] - 2026-12-14
 
 AIVane 1.0.36 for Android lets you build automations manually, play step pictures in full screen and choose whether to save screenshots before a run. It also fixes missing Google Calculator results.
@@ -56,7 +60,8 @@ The repository now leads with Record & Replay for AI agents: record a browser or
 
 Earlier releases and their APKs: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases).
 
-[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.0...v0.2.1
