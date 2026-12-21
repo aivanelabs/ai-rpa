@@ -44,7 +44,7 @@ codex plugin marketplace add aivanelabs/ai-rpa
 | --- | --- | --- |
 | **① 录一次任务，让 agent 以后回放**（Windows 或 macOS；Codex、Claude Code、Cursor） | [`skills/record-replay`](skills/record-replay/SKILL.md) + AIVane Desktop，由 agent 安装 | [Record & Replay](#record--replay) |
 | **② 在任何客户端运行已保存的自动化**（Claude、ChatGPT、Hermes、OpenClaw、Linux；不装桌面应用） | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + AIVane 云端 MCP 服务器 | [在任何客户端运行自动化](#在任何客户端运行自动化) |
-| **③ 自动化 Android 手机**（beta） | AIVane Android 应用，配合 AIVane Desktop，或通过局域网使用 [`skills/agent-android`](skills/agent-android/SKILL.md) 命令行 | [Android 手机自动化](#android-手机自动化beta) |
+| **③ 自动化 Android 手机**（beta） | 单独使用 AIVane Android 应用，配合 AIVane Desktop，或通过局域网使用 [`skills/agent-android`](skills/agent-android/SKILL.md) 命令行 | [Android 手机自动化](#android-手机自动化beta) |
 
 如果它帮你省了时间，在 GitHub 上点个 star，能让更多人找到它。
 
@@ -68,7 +68,13 @@ Claude（claude.ai、Claude Desktop）、ChatGPT 和 VS Code 在各自的连接�
 
 ## Android 手机自动化（beta）
 
-从 [aivane.net/download](https://aivane.net/download) 安装 **AIVane** Android 应用（[GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) 也附有 APK），并按应用提示打开无障碍服务。然后选一种用法。
+从 [aivane.net/download](https://aivane.net/download) 安装 **AIVane** Android 应用（[GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases) 也附有 APK）。
+
+**自动化网页任务。** 在「新建自动化」里选择「网页」，描述任务并附上网址。例如「读取 https://aivane.net/practice/customers/ 表格里的客户名称」。检查结果，点「保存自动化」，下次在网页任务列表中点「运行」。这些任务保存在本机，使用内置浏览器，无需开启无障碍服务或屏幕共享。AI 创建需要登录并消耗积分。官网 APK 还提供「手机应用」选项。
+
+请使用可信网络。局域网服务随应用启动。访问码为空时，能连接到旧版接口的客户端可以不经配对发送指令。建议在授予手机权限前，先在「设置」的局域网控制页设置访问码，或在该页停止服务。
+
+**手动编排手机操作。** 登录后选择「新建自动化」和「手动添加步骤」，输入名称，添加步骤后选择「保存自动化」。运行手机操作时，按提示开启无障碍服务。
 
 **配合 AIVane Desktop。** 在电脑上打开 AIVane › Devices › Connect phone，选择这部手机，输入手机上 Settings › LAN control 页面显示的配对码。之后你的 agent 就能录制手机上的任务（"Record me adding a calendar event on my phone"），以后像其他录制一样回放。手机登录 AIVane 账号后，还能在手机上查看和运行你的自动化，也能用文字描述生成新的自动化（New automation；描述功能需要包含它的 AIVane 套餐）。
 
@@ -80,7 +86,7 @@ npx skills add aivanelabs/ai-rpa --skill agent-android
 agent-android --health --url http://<device-ip>:8080
 ```
 
-如果在 LAN control › Port and access code 里设置了访问码，每条命令都要加 `--token <访问码>`。完整指南（快速开始、REPL 命令、模板上传和校验）：[docs/android/README_CN.md](docs/android/README_CN.md)。
+如果在 LAN control › Port and access code 里设置了访问码，请在本地为 CLI 安全配置 `AIVANE_API_TOKEN`。完整指南（快速开始、REPL 命令、模板上传和校验）：[docs/android/README_CN.md](docs/android/README_CN.md)。
 
 ### 演示视频
 

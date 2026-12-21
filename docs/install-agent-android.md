@@ -10,6 +10,8 @@ This guide covers the prerequisites for controlling an Android phone over LAN wi
 
 ## 2. Connect to the same LAN
 
+Use a trusted network. The local service starts with the app. Without an access code, reachable clients can send legacy commands without pairing. Set a code in Settings › LAN control › Port and access code before enabling phone permissions, or stop the service in LAN control.
+
 - Make sure the desktop/laptop and phone are on the same Wi-Fi network (no VPN/proxy).
 - Find the phone's address in the AIVane app: Settings › LAN control. It shows the address (for example `http://192.168.3.207:8080`) while the service runs; tap **Copy address**, or **Start service** first if it is stopped.
 - If you set an access code in LAN control › Port and access code, configure `AIVANE_API_TOKEN` privately in the CLI environment. Keep the access code out of chat, command lines and logs.

@@ -2,6 +2,10 @@
 
 See the Chinese version at [README_CN.md](README_CN.md).
 
+**On the phone.** In New automation, choose Web and describe a task with a website address. For example, “Read the customer names from https://aivane.net/practice/customers/”. Review the result, tap Save automation, then tap Run in the Web section. These tasks stay on this phone and use the built-in browser without Accessibility or screen sharing. AI creation requires sign-in and credits. The direct APK also offers Phone apps for native tasks.
+
+Use a trusted network. The local service starts with the app. Without an access code, reachable clients can send legacy commands without pairing. Set a code in Settings › LAN control › Port and access code before enabling phone permissions, or stop the service in LAN control.
+
 The **AIVane** Android app lets you control an Android phone from your desktop or AI agent: inspect UI, tap, type, launch apps, and capture screenshots locally over LAN. This guide covers the command-line path, which needs no AIVane Desktop and no account. To record phone tasks with AIVane Desktop and replay them from your agent, see [Android phone automation](../../README.md#android-phone-automation-beta) in the main README.
 
 It consists of a directly installable `agent-android` CLI plus a GitHub-installable [`agent-android` skill](../../skills/agent-android/SKILL.md) for tools such as Codex, Claude Code, and OpenClaw.
@@ -27,7 +31,7 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 ## 3-Step Quickstart
 
-1. Install the app on your phone and enable the AIVane accessibility service. Keep the phone on the same Wi-Fi as the computer and copy its address in AIVane › Settings › LAN control › **Copy address** (tap Start service first if it is stopped). If you set an access code there, add `--token <code>` to every command.
+1. Install the app on your phone and enable the AIVane accessibility service. Keep the phone on the same Wi-Fi as the computer and copy its address in AIVane › Settings › LAN control › **Copy address** (tap Start service first if it is stopped). If you set an access code there, set `AIVANE_API_TOKEN` privately for the CLI.
 2. Install the CLI:
 
 ```bash

@@ -2,6 +2,10 @@
 
 英文版见 [README.md](README.md)。
 
+**直接在手机上使用。** 在「新建自动化」里选择「网页」，描述任务并附上网址。例如「读取 https://aivane.net/practice/customers/ 表格里的客户名称」。检查结果，点「保存自动化」，下次在网页任务列表中点「运行」。这些任务保存在本机，使用内置浏览器，无需开启无障碍服务或屏幕共享。AI 创建需要登录并消耗积分。官网 APK 还提供「手机应用」选项。
+
+请使用可信网络。局域网服务随应用启动。访问码为空时，能连接到旧版接口的客户端可以不经配对发送指令。建议在授予手机权限前，先在「设置」的局域网控制页设置访问码，或在该页停止服务。
+
 **AIVane** Android 应用让桌面端或 AI agent 控制 Android 手机：查看 UI、点击、输入、启动应用、截图，全部通过局域网本地完成。本指南介绍命令行用法，不需要 AIVane Desktop，也不需要账号。如果想用 AIVane Desktop 录制手机任务、让 agent 回放，请看主 README 的 [Android 手机自动化](../../README_CN.md#android-手机自动化beta)。
 
 它包括一个可直接安装的 `agent-android` CLI，加上一个可从 GitHub 安装的 [`agent-android` skill](../../skills/agent-android/SKILL.md)，面向 Codex、Claude Code、OpenClaw 等工具。
@@ -27,7 +31,7 @@ https://github.com/user-attachments/assets/7024b34b-73cd-4cc5-857e-90a84c341110
 
 ## 3 步跑通
 
-1. 在手机上安装应用，并开启 AIVane 无障碍服务。让手机和电脑连在同一个 Wi-Fi 上，在 AIVane › Settings › LAN control 里点 **Copy address** 复制手机地址（服务停止时先点 Start service）。如果在那里设置了访问码，每条命令都要加 `--token <访问码>`。
+1. 在手机上安装应用，并开启 AIVane 无障碍服务。让手机和电脑连在同一个 Wi-Fi 上，在 AIVane › Settings › LAN control 里点 **Copy address** 复制手机地址（服务停止时先点 Start service）。如果在那里设置了访问码，请在本地为 CLI 安全配置 `AIVANE_API_TOKEN`。
 2. 安装 CLI：
 
 ```bash

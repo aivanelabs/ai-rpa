@@ -44,7 +44,7 @@ codex plugin marketplace add aivanelabs/ai-rpa
 | --- | --- | --- |
 | **① Record a task once and let my agent replay it** (Windows or macOS; Codex, Claude Code, Cursor) | [`skills/record-replay`](skills/record-replay/SKILL.md) + AIVane Desktop, installed by the agent | [Record & Replay](#record--replay) |
 | **② Run saved automations from any client** (Claude, ChatGPT, Hermes, OpenClaw, Linux; no desktop app) | [`skills/computer-automation`](skills/computer-automation/SKILL.md) + the AIVane cloud MCP server | [Computer automation from any client](#computer-automation-from-any-client) |
-| **③ Automate an Android phone** (beta) | The AIVane Android app, with AIVane Desktop or the [`skills/agent-android`](skills/agent-android/SKILL.md) CLI over LAN | [Android phone automation](#android-phone-automation-beta) |
+| **③ Automate an Android phone** (beta) | The AIVane Android app on its own, with AIVane Desktop or with the [`skills/agent-android`](skills/agent-android/SKILL.md) CLI over LAN | [Android phone automation](#android-phone-automation-beta) |
 
 If this saves you time, a star on GitHub helps other people find it.
 
@@ -68,9 +68,13 @@ Claude (claude.ai, Claude Desktop), ChatGPT and VS Code connect from their own c
 
 ## Android phone automation (beta)
 
-Install the **AIVane** Android app from [aivane.net/download](https://aivane.net/download) (the APK is also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)) and turn on its Accessibility service when the app asks. Then pick one way to use it.
+Install the **AIVane** Android app from [aivane.net/download](https://aivane.net/download) (the APK is also attached to [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases)).
 
-**On your phone.** Sign in to run a saved automation. To create one, choose **New automation** and **Build steps manually**, enter a name, add steps and choose **Save automation**. If your plan includes Describe, you can also describe a task.
+**Automate web pages.** In New automation, choose Web and describe a task with a website address. For example, “Read the customer names from https://aivane.net/practice/customers/”. Review the result, tap Save automation, then tap Run in the Web section. These tasks stay on this phone and use the built-in browser without Accessibility or screen sharing. AI creation requires sign-in and credits. The direct APK also offers Phone apps for native tasks.
+
+Use a trusted network. The local service starts with the app. Without an access code, reachable clients can send legacy commands without pairing. Set a code in Settings › LAN control › Port and access code before enabling phone permissions, or stop the service in LAN control.
+
+**Build phone steps manually.** Sign in, choose **New automation** and **Build steps manually**, enter a name, add steps and choose **Save automation**. Enable Accessibility when prompted to run phone actions.
 
 Choose **Save step pictures** and **All steps** to capture each step. Protected screens are skipped. If screen sharing is off, you can start sharing or run once without pictures. In **Recent runs**, tap a picture for full-screen playback, pause or move between steps.
 
@@ -88,7 +92,7 @@ npx skills add aivanelabs/ai-rpa --skill agent-android
 agent-android --health --url http://<device-ip>:8080
 ```
 
-If you set an access code in LAN control › Port and access code, add `--token <code>` to every command. Full guide with quickstart, REPL commands, template upload and validation: [docs/android/README.md](docs/android/README.md).
+If you set an access code in LAN control › Port and access code, set `AIVANE_API_TOKEN` privately for the CLI. Full guide with quickstart, REPL commands, template upload and validation: [docs/android/README.md](docs/android/README.md).
 
 ### See it in action
 
