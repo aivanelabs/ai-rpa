@@ -19,7 +19,7 @@
         "window",
         "element"
       ],
-      "description": "Area to capture."
+      "description": "Use window with a top-level locator and includeCursor false to capture the protected window content independently of full desktop capture."
     },
     {
       "name": "locator",
@@ -158,3 +158,8 @@
 # win.screenshot.capture
 
 Capture the screen, a window, or a Windows UI element and return image data.
+
+For an individual window without the cursor, AIVane checks the selected window and its controls before
+and after rendering. Use a restored window without sensitive fields. A separate window capture may
+still work when full-screen graphics capture is unavailable. Describe requires prior evidence from
+`desktop screenshot` on the same locator. For complex windows, allow 30000 milliseconds for privacy checks.

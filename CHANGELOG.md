@@ -4,6 +4,10 @@ All notable changes to this repository are documented here. The format follows [
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-22
+
+AIVane 1.0.42 for Android improves replay when a welcome screen appears only on first launch and helps automation creation identify search fields. Template linter 0.1.5 updates the Windows window resizing and screenshot definitions.
+
 ## [0.2.5] - 2026-12-20
 
 AIVane 1.0.41 for Android adds AI web automation in the built-in browser. Read a list, check a price or fill a form without Accessibility or screen sharing. Save the task on your phone and tap Run to repeat it.
