@@ -78,6 +78,13 @@
       "description": "The maximum length of time to wait for an element to appear, in milliseconds."
     },
     {
+      "name": "textMode",
+      "type": "enum",
+      "default": "replace",
+      "description": "Replace the field, or prepend or append a fragment to a focused native field with a unique resource ID. For insertion, specify a locator or element, turn off clearFirst and include any desired line breaks. The existing text stays on the phone. A matching prefix or suffix is left in place.",
+      "enumValues": ["replace", "prepend", "append"]
+    },
+    {
       "name": "clearFirst",
       "type": [
         "boolean",

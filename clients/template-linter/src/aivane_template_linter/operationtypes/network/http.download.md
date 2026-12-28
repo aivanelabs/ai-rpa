@@ -51,6 +51,12 @@
       "description": "Request timeout in milliseconds."
     },
     {
+      "name": "followRedirects",
+      "type": "boolean",
+      "default": true,
+      "description": "Follow redirects for public downloads. Set false to fail on a redirect without requesting the next URL. Saved connections never follow redirects."
+    },
+    {
       "name": "sslVerify",
       "type": "boolean",
       "default": true,

@@ -27,7 +27,7 @@
       "name": "encoding",
       "type": "string",
       "default": "UTF-8",
-      "description": "File encoding."
+      "description": "Text charset (default UTF-8), or base64 to read the original bytes as a Base64 string without a separate conversion file."
     }
   ],
   "constraints": {

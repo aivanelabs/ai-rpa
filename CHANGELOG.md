@@ -4,6 +4,10 @@ All notable changes to this repository are documented here. The format follows [
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-27
+
+Android 1.0.43 improves automation creation and replay. Template linter 0.1.6 adds checks for browser workflows and resumable stages.
+
 ## [0.2.6] - 2026-12-22
 
 AIVane 1.0.42 for Android improves replay when a welcome screen appears only on first launch and helps automation creation identify search fields. Template linter 0.1.5 updates the Windows window resizing and screenshot definitions.
@@ -68,7 +72,9 @@ The repository now leads with Record & Replay for AI agents: record a browser or
 
 Earlier releases and their APKs: [GitHub Releases](https://github.com/aivanelabs/ai-rpa/releases).
 
-[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.6...v0.2.7
+[0.2.6]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/aivanelabs/ai-rpa/compare/v0.2.2...v0.2.3

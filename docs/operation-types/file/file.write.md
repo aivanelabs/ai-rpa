@@ -20,13 +20,13 @@
       "name": "content",
       "type": "string",
       "required": true,
-      "description": "The text content to be written."
+      "description": "Text to write, or a standard Base64 string without a data URL prefix for binary files."
     },
     {
       "name": "encoding",
       "type": "string",
       "default": "UTF-8",
-      "description": "File encoding."
+      "description": "Text charset (default UTF-8) or base64 to restore binary bytes. Binary writes use the same size limit as file.read."
     }
   ],
   "constraints": {
